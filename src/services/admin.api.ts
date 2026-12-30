@@ -56,6 +56,20 @@ export async function fetchAdminMe(): Promise<AdminUser> {
   return data.data.admin;
 }
 
+export async function requestAdminPasswordReset(email: string): Promise<string> {
+  const { data } = await apiClient.post<ApiResponse<null>>('/auth/forgot-password', { email });
+  return data.message || 'Reset code sent if account exists.';
+}
+
+export async function resetAdminPassword(payload: {
+  email: string;
+  otp: string;
+  newPassword: string;
+}): Promise<string> {
+  const { data } = await apiClient.post<ApiResponse<null>>('/auth/reset-password', payload);
+  return data.message || 'Password updated successfully.';
+}
+
 export async function fetchAdminAnalytics(): Promise<AdminAnalytics> {
   const { data } = await apiClient.get<ApiResponse<AdminAnalytics>>('/admin/analytics');
   return data.data;
