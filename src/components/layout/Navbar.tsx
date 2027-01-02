@@ -4,21 +4,18 @@ import {
   Home,
   Info,
   LayoutGrid,
-  LogOut,
   Menu,
   PackageSearch,
   Phone,
   Search,
   ShoppingBag,
   Sparkles,
-  User,
   X,
 } from 'lucide-react';
 import * as React from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useStoreSettings } from '@/app/StoreSettingsContext';
 import { Button } from '@/components/ui/button';
-import { useAdminAuth } from '@/features/admin/auth/AdminAuthContext';
 import { useCart } from '@/features/cart/CartContext';
 import { cn } from '@/utils/cn';
 import { formatINR } from '@/utils/formatCurrency';
@@ -37,7 +34,6 @@ export function Navbar() {
   const navigate = useNavigate();
   const { totalItems, openDrawer } = useCart();
   const { settings } = useStoreSettings();
-  const { admin: currentUser, logout } = useAdminAuth();
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const [searchQuery, setSearchQuery] = React.useState('');
 
@@ -59,9 +55,6 @@ export function Navbar() {
   const announcement =
     settings.announcementText ||
     `Free delivery on orders above ${formatINR(settings.freeDeliveryThreshold)} • Cash on Delivery Available`;
-
-  const isStaff =
-    currentUser?.role === 'owner' || currentUser?.role === 'manager';
 
   return (
     <>
@@ -118,35 +111,6 @@ export function Navbar() {
               <PackageSearch className="h-4 w-4 text-rose-dark" aria-hidden="true" />
               <span>Track Order</span>
             </Link>
-
-            {currentUser ? (
-              <div className="inline-flex items-center gap-1">
-                <Link
-                  to={isStaff ? '/admin' : '/'}
-                  aria-label={isStaff ? 'Admin Console' : currentUser.name}
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-sand-border bg-cream px-2.5 py-1.5 text-xs font-medium text-espresso hover:bg-sand/60 sm:px-3"
-                >
-                  <User className="h-4 w-4 text-rose-dark" aria-hidden="true" />
-                  <span className="hidden sm:inline">{isStaff ? 'Admin' : currentUser.name.split(' ')[0]}</span>
-                </Link>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Sign out"
-                  onClick={() => void logout()}
-                  className="hidden sm:inline-flex"
-                >
-                  <LogOut className="h-4 w-4 text-cocoa" />
-                </Button>
-              </div>
-            ) : (
-              <Link to="/login" aria-label="Sign in">
-                <Button variant="ghost" size="sm" className="px-2.5 sm:px-3">
-                  <User className="h-4 w-4 text-rose-dark" aria-hidden="true" />
-                  <span className="hidden sm:inline">Sign In</span>
-                </Button>
-              </Link>
-            )}
 
             <Button
               variant="outline"
@@ -265,40 +229,6 @@ export function Navbar() {
                     </NavLink>
                   );
                 })}
-                {currentUser ? (
-                  <>
-                    {isStaff && (
-                      <NavLink
-                        to="/admin"
-                        onClick={() => setMobileOpen(false)}
-                        className="flex min-h-[44px] items-center gap-3 rounded-lg px-3 text-base font-medium text-rose-dark hover:bg-sand/60"
-                      >
-                        <User className="h-4 w-4 shrink-0" aria-hidden="true" />
-                        Admin Console
-                      </NavLink>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMobileOpen(false);
-                        void logout();
-                      }}
-                      className="flex min-h-[44px] items-center gap-3 rounded-lg px-3 text-left text-base font-medium text-cocoa hover:bg-sand/60"
-                    >
-                      <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      Sign Out ({currentUser.name.split(' ')[0]})
-                    </button>
-                  </>
-                ) : (
-                  <NavLink
-                    to="/login"
-                    onClick={() => setMobileOpen(false)}
-                    className="flex min-h-[44px] items-center gap-3 rounded-lg px-3 text-base font-medium text-espresso hover:bg-sand/60"
-                  >
-                    <User className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    Sign In / Register
-                  </NavLink>
-                )}
               </div>
             </motion.nav>
           </div>
