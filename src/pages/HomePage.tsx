@@ -102,9 +102,9 @@ export default function HomePage() {
   return (
     <div>
       {/* Boutique Editorial Hero Banner */}
-      <section className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-7xl px-4 pt-4 sm:px-6 sm:pt-6 lg:px-8">
         <div className="overflow-hidden rounded-2xl border border-sand-border bg-ivory shadow-card">
-          <div className="grid items-center gap-6 p-6 sm:p-10 lg:grid-cols-12">
+          <div className="grid items-center gap-6 p-4 sm:p-8 lg:grid-cols-12 lg:p-10">
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
@@ -123,15 +123,15 @@ export default function HomePage() {
                 <strong className="font-medium text-espresso">Gift &amp; more</strong> at Nemji Market, Ranoli. Order online with Cash on Delivery and direct WhatsApp confirmation.
               </p>
 
-              <div className="mt-6 flex flex-wrap gap-3">
-                <Link to="/shop">
-                  <Button size="lg">
+              <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:gap-3">
+                <Link to="/shop" className="w-full sm:w-auto">
+                  <Button size="lg" className="w-full sm:w-auto">
                     Shop Collection
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </Button>
                 </Link>
-                <Link to="/customize">
-                  <Button variant="outline" size="lg">
+                <Link to="/customize" className="w-full sm:w-auto">
+                  <Button variant="outline" size="lg" className="w-full sm:w-auto">
                     <Sparkles className="h-4 w-4 text-gold" aria-hidden="true" />
                     Customize a Gift
                   </Button>
@@ -198,12 +198,12 @@ export default function HomePage() {
             </Link>
           </div>
 
-          <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6 lg:gap-4">
+          <div className="mt-5 flex snap-x gap-3 overflow-x-auto pb-2 sm:grid sm:grid-cols-3 sm:overflow-visible sm:pb-0 lg:grid-cols-6 lg:gap-4">
             {categories.slice(0, 6).map((cat) => (
               <Link
                 key={cat._id}
                 to={`/shop?category=${cat.slug}`}
-                className="group flex flex-col overflow-hidden rounded-xl border border-sand-border bg-ivory p-2.5 shadow-card transition-all hover:-translate-y-0.5 hover:shadow-card-hover"
+                className="group flex w-36 shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-sand-border bg-ivory p-2.5 shadow-card transition-all hover:-translate-y-0.5 hover:shadow-card-hover sm:w-auto"
               >
                 <div className="aspect-square w-full overflow-hidden rounded-lg bg-sand">
                   {cat.image?.url ? (
@@ -263,8 +263,8 @@ export default function HomePage() {
       </section>
 
       {/* Dusty Rose Brand Strip */}
-      <div className="my-4 bg-rose-dark px-4 py-2.5 text-center text-xs font-semibold uppercase tracking-[0.18em] text-white">
-        Gift &amp; more • Make Every Gift Special • Cash on Delivery Available
+      <div className="my-4 bg-rose-dark px-4 py-2.5 text-center text-[11px] font-semibold uppercase tracking-[0.12em] text-white sm:text-xs sm:tracking-[0.18em]">
+        Gift &amp; more • Make Every Gift Special • Cash on Delivery
       </div>
 
       {/* Featured Gifts Grid */}

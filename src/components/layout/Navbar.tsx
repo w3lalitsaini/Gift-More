@@ -41,6 +41,15 @@ export function Navbar() {
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const [searchQuery, setSearchQuery] = React.useState('');
 
+  React.useEffect(() => {
+    if (!mobileOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [mobileOpen]);
+
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     const q = searchQuery.trim();
@@ -101,13 +110,7 @@ export function Navbar() {
             </div>
           </form>
 
-          <div className="flex items-center gap-1.5 sm:gap-2.5">
-            <Link to="/shop" className="lg:hidden" aria-label="Search gifts">
-              <Button variant="ghost" size="icon" aria-label="Search gifts">
-                <Search className="h-5 w-5" />
-              </Button>
-            </Link>
-
+          <div className="flex items-center gap-1 sm:gap-2.5">
             <Link
               to="/track-order"
               className="hidden items-center gap-1.5 rounded-full px-3 py-2 text-xs font-medium text-espresso hover:bg-sand/60 sm:inline-flex"
@@ -117,26 +120,28 @@ export function Navbar() {
             </Link>
 
             {currentUser ? (
-              <div className="hidden items-center gap-1.5 sm:inline-flex">
+              <div className="inline-flex items-center gap-1">
                 <Link
                   to={isStaff ? '/admin' : '/'}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-sand-border bg-cream px-3 py-1.5 text-xs font-medium text-espresso hover:bg-sand/60"
+                  aria-label={isStaff ? 'Admin Console' : currentUser.name}
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-sand-border bg-cream px-2.5 py-1.5 text-xs font-medium text-espresso hover:bg-sand/60 sm:px-3"
                 >
-                  <User className="h-3.5 w-3.5 text-rose-dark" aria-hidden="true" />
-                  <span>{isStaff ? 'Admin' : currentUser.name.split(' ')[0]}</span>
+                  <User className="h-4 w-4 text-rose-dark" aria-hidden="true" />
+                  <span className="hidden sm:inline">{isStaff ? 'Admin' : currentUser.name.split(' ')[0]}</span>
                 </Link>
                 <Button
                   variant="ghost"
                   size="icon"
                   aria-label="Sign out"
                   onClick={() => void logout()}
+                  className="hidden sm:inline-flex"
                 >
                   <LogOut className="h-4 w-4 text-cocoa" />
                 </Button>
               </div>
             ) : (
               <Link to="/login" aria-label="Sign in">
-                <Button variant="ghost" size="sm" className="px-3">
+                <Button variant="ghost" size="sm" className="px-2.5 sm:px-3">
                   <User className="h-4 w-4 text-rose-dark" aria-hidden="true" />
                   <span className="hidden sm:inline">Sign In</span>
                 </Button>
@@ -148,7 +153,7 @@ export function Navbar() {
               size="sm"
               onClick={openDrawer}
               aria-label={`Open gift bag with ${totalItems} items`}
-              className="relative px-3.5"
+              className="relative px-3 sm:px-3.5"
             >
               <ShoppingBag className="h-4 w-4 text-rose-dark" aria-hidden="true" />
               <span className="hidden sm:inline">Bag</span>
@@ -157,6 +162,24 @@ export function Navbar() {
               </span>
             </Button>
           </div>
+        </div>
+
+        {/* Mobile Search Bar */}
+        <div className="border-t border-sand-border/60 bg-ivory px-4 py-2 lg:hidden">
+          <form onSubmit={handleSearch} className="relative w-full">
+            <Search
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-cocoa"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search mugs, frames, hampers..."
+              aria-label="Search gifts on mobile"
+              className="h-10 w-full rounded-full border border-sand-border bg-cream pl-10 pr-4 text-sm text-espresso placeholder:text-cocoa/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-dark/40"
+            />
+          </form>
         </div>
 
         <nav
