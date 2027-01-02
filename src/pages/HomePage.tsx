@@ -2,11 +2,15 @@ import { motion } from 'framer-motion';
 import {
   ArrowRight,
   Cake,
+  CheckCircle2,
+  ExternalLink,
   Gem,
   Gift,
   Heart,
   Home,
+  MapPin,
   MessageCircle,
+  PackageCheck,
   ShieldCheck,
   Sparkles,
   Truck,
@@ -33,10 +37,34 @@ const OCCASION_LINKS = [
   { label: 'Custom Keepsakes', to: '/customize', icon: Sparkles },
 ];
 
+const BUDGET_CARDS = [
+  {
+    title: 'Under ₹500',
+    subtitle: 'Thoughtful mugs, keychains & small surprises',
+    to: '/shop?budget=under-500',
+  },
+  {
+    title: '₹500 – ₹1,000',
+    subtitle: 'Photo frames, lamps & personalized keepsakes',
+    to: '/shop?budget=500-1000',
+  },
+  {
+    title: 'Above ₹1,000',
+    subtitle: 'Signature hampers & celebration boxes',
+    to: '/shop?budget=above-1000',
+  },
+  {
+    title: 'Bespoke Quotes',
+    subtitle: 'Custom hampers, bulk & wedding gifts',
+    to: '/shop?pricingType=price_on_request',
+  },
+];
+
 export default function HomePage() {
   const { settings } = useStoreSettings();
   const [categories, setCategories] = React.useState<Category[]>([]);
   const [featuredProducts, setFeaturedProducts] = React.useState<Product[]>([]);
+  const [latestProducts, setLatestProducts] = React.useState<Product[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
 
@@ -44,17 +72,16 @@ export default function HomePage() {
     setIsLoading(true);
     setError(null);
     try {
-      const [cats, prods] = await Promise.all([
+      const [cats, featuredRes, latestRes] = await Promise.all([
         fetchPublicCategories(),
         fetchPublicProducts({ featured: true, limit: 8 }),
+        fetchPublicProducts({ sort: 'newest', limit: 8 }),
       ]);
       setCategories(cats);
-      if (prods.items.length > 0) {
-        setFeaturedProducts(prods.items);
-      } else {
-        const latest = await fetchPublicProducts({ limit: 8 });
-        setFeaturedProducts(latest.items);
-      }
+      setFeaturedProducts(
+        featuredRes.items.length > 0 ? featuredRes.items : latestRes.items
+      );
+      setLatestProducts(latestRes.items);
     } catch {
       setError('Unable to load featured gifts right now. Please try again.');
     } finally {
@@ -68,6 +95,9 @@ export default function HomePage() {
 
   const heroImage =
     featuredProducts[0]?.images[0]?.url || '/images/hero-gift-box.jpg';
+  const customizablePicks = latestProducts
+    .filter((p) => p.isCustomizable)
+    .slice(0, 4);
 
   return (
     <div>
@@ -90,7 +120,7 @@ export default function HomePage() {
               </h1>
               <p className="mt-4 max-w-lg text-sm leading-relaxed text-cocoa sm:text-base">
                 Discover thoughtful, personalized gifts and celebration hampers from{' '}
-                <strong className="font-medium text-espresso">Gift &amp; more</strong> at Nemji Market, Ranoli. Pay with Cash on Delivery.
+                <strong className="font-medium text-espresso">Gift &amp; more</strong> at Nemji Market, Ranoli. Order online with Cash on Delivery and direct WhatsApp confirmation.
               </p>
 
               <div className="mt-6 flex flex-wrap gap-3">
@@ -112,20 +142,11 @@ export default function HomePage() {
             {/* Curated Gift Visual + Occasion Quick Panel */}
             <div className="grid gap-4 sm:grid-cols-12 lg:col-span-6">
               <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-sand-border bg-sand sm:col-span-7">
-                {heroImage ? (
-                  <img
-                    src={heroImage}
-                    alt="Curated gifts from Gift & more"
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <div className="flex h-full w-full flex-col items-center justify-center p-6 text-center text-rose-dark">
-                    <Gift className="h-10 w-10" aria-hidden="true" />
-                    <span className="mt-2 font-serif text-xl font-semibold text-espresso">
-                      Curated with Care
-                    </span>
-                  </div>
-                )}
+                <img
+                  src={heroImage}
+                  alt="Curated gifts from Gift & more"
+                  className="h-full w-full object-cover"
+                />
                 <Link
                   to="/shop"
                   className="absolute bottom-3 left-3 rounded-full border border-gold/60 bg-ivory/95 px-3.5 py-1.5 text-xs font-semibold text-espresso shadow-card hover:bg-ivory"
@@ -247,7 +268,7 @@ export default function HomePage() {
       </div>
 
       {/* Featured Gifts Grid */}
-      <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 md:py-14 lg:px-8">
+      <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 md:py-12 lg:px-8">
         <div className="flex items-end justify-between gap-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-widest text-rose-dark">
@@ -293,11 +314,66 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Shop by Budget */}
+      <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <div className="border-t border-sand-border pt-10">
+          <p className="text-xs font-semibold uppercase tracking-widest text-rose-dark">
+            Thoughtful Picks for Every Budget
+          </p>
+          <h2 className="mt-1 font-serif text-3xl font-semibold text-espresso">
+            Shop by Budget
+          </h2>
+          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {BUDGET_CARDS.map((card) => (
+              <Link
+                key={card.title}
+                to={card.to}
+                className="group flex flex-col justify-between rounded-xl border border-sand-border bg-ivory p-5 shadow-card transition-all hover:-translate-y-0.5 hover:border-rose/60 hover:shadow-card-hover"
+              >
+                <div>
+                  <h3 className="font-serif text-2xl font-semibold text-espresso group-hover:text-rose-dark">
+                    {card.title}
+                  </h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-cocoa">{card.subtitle}</p>
+                </div>
+                <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-rose-dark">
+                  Explore <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Personalized & Custom Favorites */}
+      {customizablePicks.length > 0 && (
+        <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-widest text-rose-dark">
+                Personalized For Them
+              </p>
+              <h2 className="mt-1 font-serif text-3xl font-semibold text-espresso">
+                Custom &amp; Personalized Favorites
+              </h2>
+            </div>
+            <Link to="/shop" className="text-sm font-medium text-rose-dark hover:underline">
+              Browse All →
+            </Link>
+          </div>
+          <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4 lg:gap-6">
+            {customizablePicks.map((product) => (
+              <ProductCard key={product._id} product={product} />
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* Boutique Visual Showcase */}
-      <section className="mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <div className="grid gap-6 md:grid-cols-2">
           <Link
-            to="/shop"
+            to="/shop?category=gift-hampers"
             className="group relative aspect-[16/10] overflow-hidden rounded-2xl border border-sand-border bg-ivory shadow-card"
           >
             <img
@@ -306,7 +382,7 @@ export default function HomePage() {
               loading="lazy"
               className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
             />
-            <div className="absolute inset-x-0 bottom-0 bg-espresso/75 px-5 py-3.5 text-ivory">
+            <div className="absolute inset-x-0 bottom-0 bg-espresso/80 px-5 py-3.5 text-ivory">
               <p className="text-[11px] font-semibold uppercase tracking-widest text-gold">
                 Curated Boxes
               </p>
@@ -324,7 +400,7 @@ export default function HomePage() {
               loading="lazy"
               className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
             />
-            <div className="absolute inset-x-0 bottom-0 bg-espresso/75 px-5 py-3.5 text-ivory">
+            <div className="absolute inset-x-0 bottom-0 bg-espresso/80 px-5 py-3.5 text-ivory">
               <p className="text-[11px] font-semibold uppercase tracking-widest text-gold">
                 Made to Order
               </p>
@@ -334,37 +410,120 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Custom Studio CTA */}
-      <section className="border-t border-sand-border bg-sand/50">
-        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 py-12 sm:px-6 md:flex-row md:items-center lg:px-8">
+      {/* How Ordering & Customization Works */}
+      <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+        <div className="rounded-2xl border border-sand-border bg-ivory p-6 sm:p-10">
           <div className="max-w-2xl">
             <p className="text-xs font-semibold uppercase tracking-widest text-rose-dark">
-              Bespoke Gifting
+              Simple &amp; Transparent
             </p>
             <h2 className="mt-1 font-serif text-3xl font-semibold text-espresso">
-              Looking for something custom-made?
+              How Ordering Works at Gift &amp; more
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-cocoa">
-              Share your occasion, budget, and reference photo. Our Ranoli boutique will craft a personalized gift or hamper tailored to you.
-            </p>
           </div>
-          <div className="flex flex-wrap gap-3">
-            <Link to="/customize">
-              <Button size="lg">Start Custom Request</Button>
-            </Link>
-            <a
-              href={buildWhatsAppInquiryUrl(
-                'Hello Gift & more! I would like to discuss a custom gift.',
-                settings.whatsappNumber
-              )}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <Button variant="whatsapp" size="lg">
-                <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                Chat on WhatsApp
-              </Button>
-            </a>
+
+          <div className="mt-6 grid gap-6 md:grid-cols-3">
+            <div className="space-y-2">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-sand text-rose-dark">
+                <Sparkles className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <h3 className="text-base font-semibold text-espresso">1. Pick &amp; Personalize</h3>
+              <p className="text-sm leading-relaxed text-cocoa">
+                Select any gift from our catalog, enter custom names or occasion notes, or submit a bespoke request with a reference photo.
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-sand text-rose-dark">
+                <PackageCheck className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <h3 className="text-base font-semibold text-espresso">2. Cash on Delivery Checkout</h3>
+              <p className="text-sm leading-relaxed text-cocoa">
+                Place your order in seconds with no account required and zero advance online payment. Pay only when your gift arrives.
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-sand text-sage">
+                <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <h3 className="text-base font-semibold text-espresso">3. Confirm &amp; Track on WhatsApp</h3>
+              <p className="text-sm leading-relaxed text-cocoa">
+                Share your generated Order ID directly with our Ranoli boutique on WhatsApp and track status anytime on our website.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Visit Our Boutique & Custom Studio CTA */}
+      <section className="border-t border-sand-border bg-sand/50">
+        <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:px-8">
+          <div className="lg:col-span-7">
+            <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-rose-dark">
+              <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+              Visit Our Physical Store
+            </p>
+            <h2 className="mt-2 font-serif text-3xl font-semibold text-espresso">
+              {settings.storeName} — {settings.address}
+            </h2>
+            <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-cocoa">
+              Prefer discussing a custom wedding hamper, corporate bulk order, or same-day Ranoli pickup? Message us on WhatsApp or follow our latest creations on Instagram.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <Link to="/customize">
+                <Button size="lg">Start Custom Request</Button>
+              </Link>
+              <a
+                href={buildWhatsAppInquiryUrl(
+                  'Hello Gift & more! I would like to discuss a custom gift.',
+                  settings.whatsappNumber
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Button variant="whatsapp" size="lg">
+                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                  Chat on WhatsApp
+                </Button>
+              </a>
+              <a href={settings.instagramUrl} target="_blank" rel="noopener noreferrer">
+                <Button variant="outline" size="lg">
+                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                  Instagram
+                </Button>
+              </a>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-sand-border bg-ivory p-6 shadow-card lg:col-span-5">
+            <h3 className="font-serif text-xl font-semibold text-espresso">
+              Delivery &amp; Store Highlights
+            </h3>
+            <dl className="mt-4 space-y-2.5 text-sm">
+              <div className="flex justify-between border-b border-sand-border pb-2">
+                <dt className="text-cocoa">Payment Method</dt>
+                <dd className="font-semibold text-espresso">Cash on Delivery (COD)</dd>
+              </div>
+              <div className="flex justify-between border-b border-sand-border pb-2">
+                <dt className="text-cocoa">Standard Delivery</dt>
+                <dd className="font-semibold tabular-nums text-espresso">
+                  {formatINR(settings.deliveryCharge)}
+                </dd>
+              </div>
+              <div className="flex justify-between border-b border-sand-border pb-2">
+                <dt className="text-cocoa">Free Delivery Above</dt>
+                <dd className="font-semibold tabular-nums text-sage">
+                  {formatINR(settings.freeDeliveryThreshold)}
+                </dd>
+              </div>
+              <div className="flex justify-between">
+                <dt className="text-cocoa">WhatsApp Desk</dt>
+                <dd className="font-semibold tabular-nums text-espresso">
+                  {settings.whatsappNumber}
+                </dd>
+              </div>
+            </dl>
           </div>
         </div>
       </section>
