@@ -1,0 +1,32 @@
+{
+  "name": "Gift & more — Make Every Gift Special",
+  "short_name": "Gift & more",
+  "description": "Curated gifts, personalized keepsakes, and custom-made hampers from Gift & more at Nemji Market, Ranoli, Sikar, Rajasthan. Cash on Delivery & WhatsApp ordering.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#9E4F5B",
+  "background_color": "#FAF6F0",
+  "categories": ["shopping", "lifestyle"],
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
