@@ -5,7 +5,7 @@ import { OrderStatusBadge } from '@/components/common/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { trackCustomerOrder } from '@/services/order.api';
-import { Order, OrderStatus } from '@/types/order';
+import { OrderStatus, PublicOrderTrackingDto } from '@/types/order';
 import { getApiErrorMessage } from '@/utils/error';
 import { formatINR } from '@/utils/formatCurrency';
 
@@ -21,7 +21,7 @@ export default function OrderTrackingPage() {
   const [searchParams] = useSearchParams();
   const [orderNumber, setOrderNumber] = React.useState(searchParams.get('orderNumber') || '');
   const [phone, setPhone] = React.useState('');
-  const [order, setOrder] = React.useState<Order | null>(null);
+  const [order, setOrder] = React.useState<PublicOrderTrackingDto | null>(null);
   const [isLoading, setIsLoading] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
 
@@ -112,6 +112,9 @@ export default function OrderTrackingPage() {
               <h2 className="font-serif text-2xl font-semibold tabular-nums text-espresso">
                 {order.orderNumber}
               </h2>
+              <p className="mt-0.5 text-xs text-cocoa">
+                Placed on {new Date(order.createdAt).toLocaleDateString('en-IN')}
+              </p>
             </div>
             <OrderStatusBadge status={order.status} />
           </div>
@@ -142,28 +145,40 @@ export default function OrderTrackingPage() {
 
           <div className="mt-6 border-t border-sand-border pt-4">
             <h3 className="text-sm font-semibold text-espresso">Items</h3>
-            <ul className="mt-2 space-y-2 text-sm text-cocoa">
+            <ul className="mt-2 space-y-2.5 text-sm text-cocoa">
               {order.items.map((item, idx) => (
-                <li key={idx}>
-                  <div className="flex justify-between">
+                <li key={idx} className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    {item.imageSnapshot && (
+                      <img
+                        src={item.imageSnapshot}
+                        alt={item.nameSnapshot}
+                        className="h-10 w-10 rounded-md object-cover bg-sand"
+                      />
+                    )}
                     <span>
                       {item.nameSnapshot} × {item.quantity}
                     </span>
-                    <span className="font-medium tabular-nums text-espresso">
-                      {formatINR(item.lineTotal)}
-                    </span>
                   </div>
-                  {item.customizationValues && Object.keys(item.customizationValues).length > 0 && (
-                    <p className="mt-0.5 text-xs text-cocoa">
-                      {Object.entries(item.customizationValues)
-                        .map(([k, v]) => `${k}: ${v}`)
-                        .join(' • ')}
-                    </p>
-                  )}
+                  <span className="font-medium tabular-nums text-espresso">
+                    {formatINR(item.lineTotal)}
+                  </span>
                 </li>
               ))}
             </ul>
-            <div className="mt-3 flex justify-between border-t border-sand-border pt-3 text-sm font-semibold text-espresso">
+            <div className="mt-3 space-y-1 border-t border-sand-border pt-3 text-xs text-cocoa">
+              <div className="flex justify-between">
+                <span>Subtotal</span>
+                <span className="tabular-nums">{formatINR(order.subtotal)}</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Delivery Charge</span>
+                <span className="tabular-nums">
+                  {order.deliveryCharge === 0 ? 'Free' : formatINR(order.deliveryCharge)}
+                </span>
+              </div>
+            </div>
+            <div className="mt-2 flex justify-between border-t border-sand-border pt-2.5 text-sm font-semibold text-espresso">
               <span>COD Total</span>
               <span className="tabular-nums">{formatINR(order.totalAmount)}</span>
             </div>

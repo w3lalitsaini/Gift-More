@@ -130,7 +130,11 @@ export default function AdminLoginPage() {
               />
             </div>
 
-            {info && <p className="text-sm font-medium text-sage">{info}</p>}
+            {info && (
+              <p role="status" className="text-sm font-medium text-sage">
+                {info}
+              </p>
+            )}
             {error && (
               <p role="alert" className="text-sm font-medium text-terracotta">
                 {error}
@@ -235,7 +239,11 @@ export default function AdminLoginPage() {
               />
             </div>
 
-            {info && <p className="text-sm font-medium text-sage">{info}</p>}
+            {info && (
+              <p role="status" className="text-sm font-medium text-sage">
+                {info}
+              </p>
+            )}
             {error && (
               <p role="alert" className="text-sm font-medium text-terracotta">
                 {error}

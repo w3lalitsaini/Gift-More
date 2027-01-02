@@ -1,5 +1,9 @@
 import { ApiResponse } from '@/types/api';
-import { CreateOrderPayload, CreateOrderResult, Order } from '@/types/order';
+import {
+  CreateOrderPayload,
+  CreateOrderResult,
+  PublicOrderTrackingDto,
+} from '@/types/order';
 import { apiClient } from './api';
 
 export async function createCodOrder(
@@ -12,8 +16,8 @@ export async function createCodOrder(
 export async function trackCustomerOrder(
   orderNumber: string,
   phone: string
-): Promise<Order> {
-  const { data } = await apiClient.post<ApiResponse<Order>>('/orders/track', {
+): Promise<PublicOrderTrackingDto> {
+  const { data } = await apiClient.post<ApiResponse<PublicOrderTrackingDto>>('/orders/track', {
     orderNumber,
     phone,
   });

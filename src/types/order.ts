@@ -71,3 +71,19 @@ export interface CreateOrderResult {
   order: Order;
   whatsappUrl: string;
 }
+
+export interface PublicOrderTrackingDto {
+  orderNumber: string;
+  status: OrderStatus;
+  createdAt: string;
+  items: Array<{
+    nameSnapshot: string;
+    imageSnapshot?: string;
+    quantity: number;
+    lineTotal: number;
+  }>;
+  subtotal: number;
+  deliveryCharge: number;
+  totalAmount: number;
+  statusHistory: OrderStatusHistoryEntry[];
+}
