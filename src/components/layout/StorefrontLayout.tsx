@@ -1,9 +1,18 @@
+import { MessageCircle } from 'lucide-react';
 import { Outlet } from 'react-router-dom';
+import { useStoreSettings } from '@/app/StoreSettingsContext';
 import { CartDrawer } from '@/features/cart/CartDrawer';
+import { buildWhatsAppInquiryUrl } from '@/utils/whatsapp';
 import { Footer } from './Footer';
 import { Navbar } from './Navbar';
 
 export function StorefrontLayout() {
+  const { settings } = useStoreSettings();
+  const whatsappHref = buildWhatsAppInquiryUrl(
+    'Hello Gift & more! I need help choosing a gift.',
+    settings.whatsappNumber
+  );
+
   return (
     <div className="flex min-h-screen flex-col bg-cream text-espresso">
       <a
@@ -21,6 +30,16 @@ export function StorefrontLayout() {
 
       <Footer />
       <CartDrawer />
+
+      <a
+        href={whatsappHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Chat on WhatsApp with Gift & more"
+        className="fixed bottom-20 right-4 z-30 flex h-12 w-12 items-center justify-center rounded-full bg-sage text-white shadow-drawer transition-transform hover:scale-105 lg:bottom-6 lg:right-6"
+      >
+        <MessageCircle className="h-6 w-6" aria-hidden="true" />
+      </a>
     </div>
   );
 }

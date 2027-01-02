@@ -102,11 +102,13 @@ export default function ShopPage() {
   return (
     <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       <div className="border-b border-sand-border pb-6">
-        <p className="text-xs font-semibold uppercase tracking-widest text-rose-dark">
-          Catalog
-        </p>
-        <h1 className="mt-1 font-serif text-3xl font-semibold text-espresso sm:text-4xl">
-          Shop All Gifts
+        <nav aria-label="Breadcrumb" className="mb-2 flex items-center gap-2 text-xs text-cocoa">
+          <Link to="/" className="hover:text-rose-dark">Home</Link>
+          <span>/</span>
+          <span className="font-medium text-espresso">Shop</span>
+        </nav>
+        <h1 className="font-serif text-3xl font-semibold text-espresso sm:text-4xl">
+          Explore Our Gifts
         </h1>
       </div>
 

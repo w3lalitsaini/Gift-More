@@ -1,36 +1,48 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { Menu, Search, ShoppingBag, X } from 'lucide-react';
+import { Menu, PackageSearch, Search, ShoppingBag, X } from 'lucide-react';
 import * as React from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useStoreSettings } from '@/app/StoreSettingsContext';
 import { Button } from '@/components/ui/button';
 import { useCart } from '@/features/cart/CartContext';
 import { cn } from '@/utils/cn';
+import { formatINR } from '@/utils/formatCurrency';
 
 const NAV_LINKS = [
   { to: '/', label: 'Home' },
-  { to: '/shop', label: 'Shop' },
+  { to: '/shop', label: 'Shop All' },
   { to: '/categories', label: 'Categories' },
   { to: '/customize', label: 'Customize a Gift' },
   { to: '/track-order', label: 'Track Order' },
-  { to: '/about', label: 'About' },
+  { to: '/about', label: 'About Us' },
+  { to: '/contact', label: 'Contact' },
 ];
 
 export function Navbar() {
+  const navigate = useNavigate();
   const { totalItems, openDrawer } = useCart();
   const { settings } = useStoreSettings();
   const [mobileOpen, setMobileOpen] = React.useState(false);
+  const [searchQuery, setSearchQuery] = React.useState('');
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = searchQuery.trim();
+    navigate(q ? `/shop?search=${encodeURIComponent(q)}` : '/shop');
+  };
+
+  const announcement =
+    settings.announcementText ||
+    `Free delivery on orders above ${formatINR(settings.freeDeliveryThreshold)} • Cash on Delivery Available`;
 
   return (
     <>
-      {settings.announcementText && (
-        <div className="border-b border-sand-border bg-sand px-4 py-2 text-center text-xs font-medium text-espresso">
-          {settings.announcementText}
-        </div>
-      )}
+      <div className="bg-rose-dark px-4 py-2 text-center text-xs font-medium tracking-wide text-white">
+        {announcement}
+      </div>
 
-      <header className="sticky top-0 z-40 border-b border-sand-border bg-cream/95">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <header className="sticky top-0 z-40 border-b border-sand-border bg-ivory/95">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-2 lg:hidden">
             <Button
               variant="ghost"
@@ -45,34 +57,44 @@ export function Navbar() {
 
           <Link
             to="/"
-            className="font-serif text-2xl font-semibold tracking-tight text-espresso sm:text-3xl"
+            className="shrink-0 font-serif text-2xl font-semibold tracking-tight text-espresso sm:text-3xl"
           >
-            Gift <span className="text-rose-dark">&amp;</span> more
+            Gift <span className="italic text-rose-dark">&amp;</span> more
           </Link>
 
-          <nav aria-label="Primary" className="hidden items-center gap-7 lg:flex">
-            {NAV_LINKS.map((link) => (
-              <NavLink
-                key={link.to}
-                to={link.to}
-                end={link.to === '/'}
-                className={({ isActive }) =>
-                  cn(
-                    'text-sm font-medium transition-colors hover:text-rose-dark',
-                    isActive ? 'text-rose-dark' : 'text-espresso'
-                  )
-                }
-              >
-                {link.label}
-              </NavLink>
-            ))}
-          </nav>
+          <form
+            onSubmit={handleSearch}
+            className="hidden max-w-md flex-1 items-center lg:flex"
+          >
+            <div className="relative w-full">
+              <Search
+                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-cocoa"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search for the perfect gift..."
+                aria-label="Search gifts"
+                className="h-10 w-full rounded-full border border-sand-border bg-cream pl-10 pr-4 text-sm text-espresso placeholder:text-cocoa/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-dark/40"
+              />
+            </div>
+          </form>
 
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            <Link to="/shop" aria-label="Search gifts">
+          <div className="flex items-center gap-1.5 sm:gap-2.5">
+            <Link to="/shop" className="lg:hidden" aria-label="Search gifts">
               <Button variant="ghost" size="icon" aria-label="Search gifts">
                 <Search className="h-5 w-5" />
               </Button>
+            </Link>
+
+            <Link
+              to="/track-order"
+              className="hidden items-center gap-1.5 rounded-full px-3 py-2 text-xs font-medium text-espresso hover:bg-sand/60 sm:inline-flex"
+            >
+              <PackageSearch className="h-4 w-4 text-rose-dark" aria-hidden="true" />
+              <span>Track Order</span>
             </Link>
 
             <Button
@@ -82,7 +104,7 @@ export function Navbar() {
               aria-label={`Open gift bag with ${totalItems} items`}
               className="relative px-3.5"
             >
-              <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+              <ShoppingBag className="h-4 w-4 text-rose-dark" aria-hidden="true" />
               <span className="hidden sm:inline">Bag</span>
               <span className="tabular-nums font-semibold text-rose-dark">
                 ({totalItems})
@@ -90,6 +112,29 @@ export function Navbar() {
             </Button>
           </div>
         </div>
+
+        <nav
+          aria-label="Primary"
+          className="hidden border-t border-sand-border/70 bg-cream/80 lg:block"
+        >
+          <div className="mx-auto flex h-11 max-w-7xl items-center justify-center gap-8 px-4 sm:px-6 lg:px-8">
+            {NAV_LINKS.map((link) => (
+              <NavLink
+                key={link.to}
+                to={link.to}
+                end={link.to === '/'}
+                className={({ isActive }) =>
+                  cn(
+                    'text-xs font-semibold uppercase tracking-wider transition-colors hover:text-rose-dark',
+                    isActive ? 'text-rose-dark' : 'text-espresso'
+                  )
+                }
+              >
+                {link.label}
+              </NavLink>
+            ))}
+          </div>
+        </nav>
       </header>
 
       <AnimatePresence>
@@ -143,13 +188,6 @@ export function Navbar() {
                     {link.label}
                   </NavLink>
                 ))}
-                <NavLink
-                  to="/contact"
-                  onClick={() => setMobileOpen(false)}
-                  className="flex min-h-[44px] items-center rounded-lg px-3 text-base font-medium text-espresso hover:bg-sand/60"
-                >
-                  Contact Us
-                </NavLink>
                 <NavLink
                   to="/faq"
                   onClick={() => setMobileOpen(false)}

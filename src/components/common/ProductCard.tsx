@@ -16,6 +16,14 @@ export function ProductCard({ product }: ProductCardProps) {
       : 'Gift';
   const isOutOfStock = product.pricingType === 'fixed' && product.stock <= 0;
 
+  const discountPercent =
+    product.pricingType === 'fixed' &&
+    typeof product.price === 'number' &&
+    typeof product.compareAtPrice === 'number' &&
+    product.compareAtPrice > product.price
+      ? Math.round(((product.compareAtPrice - product.price) / product.compareAtPrice) * 100)
+      : 0;
+
   return (
     <Link
       to={`/product/${product.slug}`}
@@ -36,6 +44,11 @@ export function ProductCard({ product }: ProductCardProps) {
         )}
 
         <div className="absolute left-2.5 top-2.5 flex flex-wrap gap-1.5">
+          {discountPercent > 0 && !isOutOfStock && (
+            <Badge variant="rose" className="bg-rose-dark text-white">
+              {discountPercent}% OFF
+            </Badge>
+          )}
           {product.isCustomizable && (
             <Badge variant="gold" className="gap-1 bg-ivory/95">
               <Sparkles className="h-3 w-3 text-gold" aria-hidden="true" />
@@ -48,7 +61,7 @@ export function ProductCard({ product }: ProductCardProps) {
 
       <div className="mt-3 flex flex-1 flex-col justify-between gap-2">
         <div>
-          <p className="text-xs font-medium uppercase tracking-wider text-cocoa">
+          <p className="text-[11px] font-medium uppercase tracking-wider text-cocoa">
             {categoryName}
           </p>
           <h3 className="mt-1 line-clamp-2 text-sm font-semibold text-espresso sm:text-base">

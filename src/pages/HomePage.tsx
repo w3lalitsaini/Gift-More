@@ -1,5 +1,16 @@
 import { motion } from 'framer-motion';
-import { ArrowRight, Gift, MapPin, MessageCircle, ShieldCheck, Sparkles, Truck } from 'lucide-react';
+import {
+  ArrowRight,
+  Cake,
+  Gem,
+  Gift,
+  Heart,
+  Home,
+  MessageCircle,
+  ShieldCheck,
+  Sparkles,
+  Truck,
+} from 'lucide-react';
 import * as React from 'react';
 import { Link } from 'react-router-dom';
 import { useStoreSettings } from '@/app/StoreSettingsContext';
@@ -13,6 +24,14 @@ import { Category } from '@/types/category';
 import { Product } from '@/types/product';
 import { formatINR } from '@/utils/formatCurrency';
 import { buildWhatsAppInquiryUrl } from '@/utils/whatsapp';
+
+const OCCASION_LINKS = [
+  { label: 'Birthdays', to: '/shop?search=birthday', icon: Cake },
+  { label: 'Anniversaries', to: '/shop?search=anniversary', icon: Heart },
+  { label: 'Weddings', to: '/shop?search=wedding', icon: Gem },
+  { label: 'Home Decor', to: '/shop?category=home-decor-lamps', icon: Home },
+  { label: 'Custom Keepsakes', to: '/customize', icon: Sparkles },
+];
 
 export default function HomePage() {
   const { settings } = useStoreSettings();
@@ -47,128 +66,123 @@ export default function HomePage() {
     void loadHomeData();
   }, [loadHomeData]);
 
+  const heroImage =
+    featuredProducts[0]?.images[0]?.url || categories[0]?.image?.url;
+
   return (
     <div>
-      {/* Editorial Split Hero */}
-      <section className="border-b border-sand-border bg-cream">
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 md:py-20 lg:grid-cols-12 lg:px-8">
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, ease: 'easeOut' }}
-            className="lg:col-span-7"
-          >
-            <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-rose-dark">
-              <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-              Nemji Market, Ranoli • Sikar
-            </p>
-            <h1 className="mt-4 font-serif text-4xl font-semibold leading-[1.08] text-espresso sm:text-5xl lg:text-6xl">
-              Make Every Gift Special.
-            </h1>
-            <p className="mt-4 max-w-xl text-base leading-relaxed text-cocoa sm:text-lg">
-              Thoughtfully curated gifts, personalized keepsakes, and custom celebration hampers from{' '}
-              <strong className="font-medium text-espresso">Gift &amp; more</strong>. Order online with Cash on Delivery and direct WhatsApp confirmation.
-            </p>
+      {/* Boutique Editorial Hero Banner */}
+      <section className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
+        <div className="overflow-hidden rounded-2xl border border-sand-border bg-ivory shadow-card">
+          <div className="grid items-center gap-6 p-6 sm:p-10 lg:grid-cols-12">
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, ease: 'easeOut' }}
+              className="lg:col-span-6"
+            >
+              <p className="text-xs font-semibold uppercase tracking-widest text-rose-dark">
+                Make Every Gift Special
+              </p>
+              <h1 className="mt-3 font-serif text-4xl font-semibold leading-[1.06] text-espresso sm:text-5xl lg:text-6xl">
+                Special{' '}
+                <span className="italic font-medium text-rose-dark">with Gifts</span>
+              </h1>
+              <p className="mt-4 max-w-lg text-sm leading-relaxed text-cocoa sm:text-base">
+                Discover thoughtful, personalized gifts and celebration hampers from{' '}
+                <strong className="font-medium text-espresso">Gift &amp; more</strong> at Nemji Market, Ranoli. Pay with Cash on Delivery.
+              </p>
 
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link to="/shop">
-                <Button size="lg">
-                  Shop Gifts
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Button>
-              </Link>
-              <Link to="/customize">
-                <Button variant="outline" size="lg">
-                  <Sparkles className="h-4 w-4 text-gold" aria-hidden="true" />
-                  Customize a Gift
-                </Button>
-              </Link>
-            </div>
-          </motion.div>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Link to="/shop">
+                  <Button size="lg">
+                    Shop Collection
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Button>
+                </Link>
+                <Link to="/customize">
+                  <Button variant="outline" size="lg">
+                    <Sparkles className="h-4 w-4 text-gold" aria-hidden="true" />
+                    Customize a Gift
+                  </Button>
+                </Link>
+              </div>
+            </motion.div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, delay: 0.08, ease: 'easeOut' }}
-            className="lg:col-span-5"
-          >
-            <div className="rounded-2xl border border-sand-border bg-ivory p-6 sm:p-8 shadow-card">
-              <div className="flex items-center gap-3 border-b border-sand-border pb-4">
-                <div className="flex h-11 w-11 items-center justify-center rounded-full bg-sand text-rose-dark">
-                  <Gift className="h-5 w-5" aria-hidden="true" />
-                </div>
-                <div>
-                  <h2 className="font-serif text-2xl font-semibold text-espresso">
-                    Bespoke Gift Studio
-                  </h2>
-                  <p className="text-xs text-cocoa">Crafted to order for every milestone</p>
-                </div>
+            {/* Curated Gift Visual + Occasion Quick Panel */}
+            <div className="grid gap-4 sm:grid-cols-12 lg:col-span-6">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-sand-border bg-sand sm:col-span-7">
+                {heroImage ? (
+                  <img
+                    src={heroImage}
+                    alt="Curated gifts from Gift & more"
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <div className="flex h-full w-full flex-col items-center justify-center p-6 text-center text-rose-dark">
+                    <Gift className="h-10 w-10" aria-hidden="true" />
+                    <span className="mt-2 font-serif text-xl font-semibold text-espresso">
+                      Curated with Care
+                    </span>
+                  </div>
+                )}
+                <Link
+                  to="/shop"
+                  className="absolute bottom-3 left-3 rounded-full border border-gold/60 bg-ivory/95 px-3.5 py-1.5 text-xs font-semibold text-espresso shadow-card hover:bg-ivory"
+                >
+                  New Arrivals • Shop Now
+                </Link>
               </div>
 
-              <dl className="mt-5 space-y-4 text-sm">
-                <div className="flex items-start gap-3">
-                  <Truck className="mt-0.5 h-4 w-4 shrink-0 text-rose-dark" aria-hidden="true" />
-                  <div>
-                    <dt className="font-semibold text-espresso">Cash on Delivery Only</dt>
-                    <dd className="text-cocoa">
-                      Pay comfortably when your gift arrives. Free delivery on orders above{' '}
-                      <span className="tabular-nums font-medium text-espresso">
-                        {formatINR(settings.freeDeliveryThreshold)}
-                      </span>
-                      .
-                    </dd>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
-                  <div>
-                    <dt className="font-semibold text-espresso">Personalization Included</dt>
-                    <dd className="text-cocoa">
-                      Add names, dates, messages, or upload your own reference design.
-                    </dd>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-sage" aria-hidden="true" />
-                  <div>
-                    <dt className="font-semibold text-espresso">WhatsApp Order Support</dt>
-                    <dd className="text-cocoa">
-                      Instant order confirmation and design previews directly with our Ranoli store.
-                    </dd>
-                  </div>
-                </div>
-              </dl>
+              <div className="flex flex-col justify-between rounded-xl border border-sand-border bg-cream p-4 sm:col-span-5">
+                <p className="border-b border-sand-border pb-2 text-center text-xs font-semibold uppercase tracking-widest text-rose-dark">
+                  Perfect For
+                </p>
+                <ul className="mt-2 space-y-1">
+                  {OCCASION_LINKS.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <li key={item.label}>
+                        <Link
+                          to={item.to}
+                          className="flex min-h-[38px] items-center gap-2.5 rounded-lg px-2.5 text-xs font-medium text-espresso transition-colors hover:bg-sand/70 hover:text-rose-dark"
+                        >
+                          <Icon className="h-3.5 w-3.5 shrink-0 text-rose-dark" aria-hidden="true" />
+                          <span>{item.label}</span>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
             </div>
-          </motion.div>
+          </div>
         </div>
       </section>
 
-      {/* Curated Categories Strip */}
+      {/* Category Strip */}
       {categories.length > 0 && (
-        <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 md:py-16 lg:px-8">
+        <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
           <div className="flex items-end justify-between gap-4">
             <div>
               <p className="text-xs font-semibold uppercase tracking-widest text-rose-dark">
                 Collections
               </p>
               <h2 className="mt-1 font-serif text-3xl font-semibold text-espresso">
-                Browse by Category
+                Shop by Category
               </h2>
             </div>
-            <Link
-              to="/categories"
-              className="text-sm font-medium text-rose-dark hover:underline"
-            >
-              View all
+            <Link to="/categories" className="text-sm font-medium text-rose-dark hover:underline">
+              See all
             </Link>
           </div>
 
-          <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 lg:gap-4">
-            {categories.slice(0, 5).map((cat) => (
+          <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6 lg:gap-4">
+            {categories.slice(0, 6).map((cat) => (
               <Link
                 key={cat._id}
                 to={`/shop?category=${cat.slug}`}
-                className="group flex flex-col overflow-hidden rounded-xl border border-sand-border bg-ivory p-3 transition-all hover:-translate-y-0.5 hover:shadow-card-hover"
+                className="group flex flex-col overflow-hidden rounded-xl border border-sand-border bg-ivory p-2.5 shadow-card transition-all hover:-translate-y-0.5 hover:shadow-card-hover"
               >
                 <div className="aspect-square w-full overflow-hidden rounded-lg bg-sand">
                   {cat.image?.url ? (
@@ -184,7 +198,7 @@ export default function HomePage() {
                     </div>
                   )}
                 </div>
-                <span className="mt-2.5 text-center text-sm font-semibold text-espresso">
+                <span className="mt-2.5 text-center text-xs font-semibold text-espresso sm:text-sm">
                   {cat.name}
                 </span>
               </Link>
@@ -193,25 +207,64 @@ export default function HomePage() {
         </section>
       )}
 
+      {/* Trust Strip */}
+      <section className="mx-auto max-w-7xl px-4 pb-6 sm:px-6 lg:px-8">
+        <div className="grid gap-4 rounded-xl border border-sand-border bg-ivory px-6 py-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="flex items-center gap-3">
+            <ShieldCheck className="h-5 w-5 shrink-0 text-rose-dark" aria-hidden="true" />
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-espresso">Carefully Handpicked</p>
+              <p className="text-xs text-cocoa">Nemji Market, Ranoli</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-3">
+            <Truck className="h-5 w-5 shrink-0 text-rose-dark" aria-hidden="true" />
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-espresso">Cash on Delivery</p>
+              <p className="text-xs text-cocoa">Free above {formatINR(settings.freeDeliveryThreshold)}</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-3">
+            <Sparkles className="h-5 w-5 shrink-0 text-gold" aria-hidden="true" />
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-espresso">Personalized Gifts</p>
+              <p className="text-xs text-cocoa">Made to order for you</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-3">
+            <MessageCircle className="h-5 w-5 shrink-0 text-sage" aria-hidden="true" />
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-espresso">WhatsApp Support</p>
+              <p className="text-xs text-cocoa">Direct store assistance</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Dusty Rose Brand Strip */}
+      <div className="my-4 bg-rose-dark px-4 py-2.5 text-center text-xs font-semibold uppercase tracking-[0.18em] text-white">
+        Gift &amp; more • Make Every Gift Special • Cash on Delivery Available
+      </div>
+
       {/* Featured Gifts Grid */}
-      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 md:py-16 lg:px-8">
+      <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 md:py-14 lg:px-8">
         <div className="flex items-end justify-between gap-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-widest text-rose-dark">
-              Curated Selection
+              Explore Our Products
             </p>
             <h2 className="mt-1 font-serif text-3xl font-semibold text-espresso">
               Featured Gifts
             </h2>
           </div>
           <Link to="/shop" className="text-sm font-medium text-rose-dark hover:underline">
-            Shop all gifts
+            See More →
           </Link>
         </div>
 
         <div className="mt-6">
           {isLoading ? (
-            <ProductGridSkeleton count={4} />
+            <ProductGridSkeleton count={8} />
           ) : error ? (
             <EmptyState
               icon={Gift}
@@ -240,18 +293,18 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Personalized Atelier Highlight */}
-      <section className="border-y border-sand-border bg-sand/50">
-        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 py-12 sm:px-6 md:flex-row md:items-center md:py-16 lg:px-8">
+      {/* Custom Studio CTA */}
+      <section className="border-t border-sand-border bg-sand/50">
+        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 py-12 sm:px-6 md:flex-row md:items-center lg:px-8">
           <div className="max-w-2xl">
             <p className="text-xs font-semibold uppercase tracking-widest text-rose-dark">
-              Custom Creations
+              Bespoke Gifting
             </p>
-            <h2 className="mt-2 font-serif text-3xl font-semibold text-espresso sm:text-4xl">
-              Have a specific gift idea in mind?
+            <h2 className="mt-1 font-serif text-3xl font-semibold text-espresso">
+              Looking for something custom-made?
             </h2>
-            <p className="mt-2.5 text-sm leading-relaxed text-cocoa sm:text-base">
-              Share your occasion, budget, and reference photo. Our team at Nemji Market, Ranoli will craft a personalized gift or custom hamper just for you.
+            <p className="mt-2 text-sm leading-relaxed text-cocoa">
+              Share your occasion, budget, and reference photo. Our Ranoli boutique will craft a personalized gift or hamper tailored to you.
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
@@ -271,39 +324,6 @@ export default function HomePage() {
                 Chat on WhatsApp
               </Button>
             </a>
-          </div>
-        </div>
-      </section>
-
-      {/* Store Trust Strip */}
-      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid gap-6 sm:grid-cols-3">
-          <div className="flex items-start gap-3.5">
-            <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-rose-dark" aria-hidden="true" />
-            <div>
-              <h3 className="text-sm font-semibold text-espresso">Trusted Local Boutique</h3>
-              <p className="mt-1 text-sm text-cocoa">
-                Visit us in person at Nemji Market, Ranoli, Sikar, Rajasthan.
-              </p>
-            </div>
-          </div>
-          <div className="flex items-start gap-3.5">
-            <Truck className="mt-0.5 h-5 w-5 shrink-0 text-rose-dark" aria-hidden="true" />
-            <div>
-              <h3 className="text-sm font-semibold text-espresso">100% Cash on Delivery</h3>
-              <p className="mt-1 text-sm text-cocoa">
-                No advance card payment required. Pay securely at delivery.
-              </p>
-            </div>
-          </div>
-          <div className="flex items-start gap-3.5">
-            <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-gold" aria-hidden="true" />
-            <div>
-              <h3 className="text-sm font-semibold text-espresso">Made with Care</h3>
-              <p className="mt-1 text-sm text-cocoa">
-                Every personalized item is checked for quality before dispatch.
-              </p>
-            </div>
           </div>
         </div>
       </section>
