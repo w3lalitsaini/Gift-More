@@ -39,6 +39,11 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link to="/gallery" className="hover:text-rose-dark">
+                  Shop &amp; Gift Gallery
+                </Link>
+              </li>
+              <li>
                 <Link to="/customize" className="hover:text-rose-dark">
                   Customize a Gift
                 </Link>

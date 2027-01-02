@@ -6,6 +6,7 @@ import { StorefrontLayout } from '@/components/layout/StorefrontLayout';
 const HomePage = lazy(() => import('@/pages/HomePage'));
 const ShopPage = lazy(() => import('@/pages/ShopPage'));
 const CategoriesPage = lazy(() => import('@/pages/CategoriesPage'));
+const GalleryPage = lazy(() => import('@/pages/GalleryPage'));
 const ProductDetailPage = lazy(() => import('@/pages/ProductDetailPage'));
 const CustomizeGiftPage = lazy(() => import('@/pages/CustomizeGiftPage'));
 const CartPage = lazy(() => import('@/pages/CartPage'));
@@ -46,6 +47,7 @@ export const router = createBrowserRouter([
       { index: true, element: withSuspense(<HomePage />) },
       { path: 'shop', element: withSuspense(<ShopPage />) },
       { path: 'categories', element: withSuspense(<CategoriesPage />) },
+      { path: 'gallery', element: withSuspense(<GalleryPage />) },
       { path: 'product/:slug', element: withSuspense(<ProductDetailPage />) },
       { path: 'customize', element: withSuspense(<CustomizeGiftPage />) },
       { path: 'cart', element: withSuspense(<CartPage />) },

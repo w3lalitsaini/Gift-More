@@ -24,6 +24,11 @@ const ROUTE_SEO: Record<string, { title: string; description: string }> = {
     description:
       'Explore gift categories at Gift & more — personalized gifts, hampers, photo frames, mugs, home decor, and occasion keepsakes.',
   },
+  '/gallery': {
+    title: 'Shop & Gift Gallery | Gift & more',
+    description:
+      'Explore all curated gifts and see our physical gift boutique at Nemji Market, Ranoli, Sikar, Rajasthan.',
+  },
   '/customize': {
     title: 'Customize a Gift | Gift & more',
     description:

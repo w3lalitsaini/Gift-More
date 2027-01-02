@@ -2,9 +2,11 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   Gift,
   Home,
+  Images,
   Info,
   LayoutGrid,
   Menu,
+  MessageCircle,
   PackageSearch,
   Phone,
   Search,
@@ -15,15 +17,18 @@ import {
 import * as React from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useStoreSettings } from '@/app/StoreSettingsContext';
+import { InstagramIcon } from '@/components/common/SocialIcons';
 import { Button } from '@/components/ui/button';
 import { useCart } from '@/features/cart/CartContext';
 import { cn } from '@/utils/cn';
 import { formatINR } from '@/utils/formatCurrency';
+import { buildWhatsAppInquiryUrl } from '@/utils/whatsapp';
 
 const NAV_LINKS = [
   { to: '/', label: 'Home', icon: Home },
   { to: '/shop', label: 'Shop All', icon: Gift },
   { to: '/categories', label: 'Categories', icon: LayoutGrid },
+  { to: '/gallery', label: 'Gallery', icon: Images },
   { to: '/customize', label: 'Customize a Gift', icon: Sparkles },
   { to: '/track-order', label: 'Track Order', icon: PackageSearch },
   { to: '/about', label: 'About Us', icon: Info },
@@ -55,6 +60,11 @@ export function Navbar() {
   const announcement =
     settings.announcementText ||
     `Free delivery on orders above ${formatINR(settings.freeDeliveryThreshold)} • Cash on Delivery Available`;
+
+  const whatsappHref = buildWhatsAppInquiryUrl(
+    'Hello Gift & more! I would like to inquire about a gift.',
+    settings.whatsappNumber
+  );
 
   return (
     <>
@@ -103,7 +113,7 @@ export function Navbar() {
             </div>
           </form>
 
-          <div className="flex items-center gap-1 sm:gap-2.5">
+          <div className="flex items-center gap-1 sm:gap-2">
             <Link
               to="/track-order"
               className="hidden items-center gap-1.5 rounded-full px-3 py-2 text-xs font-medium text-espresso hover:bg-sand/60 sm:inline-flex"
@@ -111,6 +121,28 @@ export function Navbar() {
               <PackageSearch className="h-4 w-4 text-rose-dark" aria-hidden="true" />
               <span>Track Order</span>
             </Link>
+
+            <a
+              href={whatsappHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Chat on WhatsApp with Gift & more"
+              title="WhatsApp"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full text-sage transition-colors hover:bg-sage/10"
+            >
+              <MessageCircle className="h-4 w-4" aria-hidden="true" />
+            </a>
+
+            <a
+              href={settings.instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Follow Gift & more on Instagram"
+              title="Instagram"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full text-rose-dark transition-colors hover:bg-rose/10"
+            >
+              <InstagramIcon className="h-4 w-4" />
+            </a>
 
             <Button
               variant="outline"
@@ -229,6 +261,27 @@ export function Navbar() {
                     </NavLink>
                   );
                 })}
+              </div>
+
+              <div className="mt-auto flex items-center gap-2 border-t border-sand-border pt-4">
+                <a
+                  href={whatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-sage/15 px-3 py-2.5 text-xs font-semibold text-sage"
+                >
+                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                  WhatsApp
+                </a>
+                <a
+                  href={settings.instagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-rose/15 px-3 py-2.5 text-xs font-semibold text-rose-dark"
+                >
+                  <InstagramIcon className="h-4 w-4" />
+                  Instagram
+                </a>
               </div>
             </motion.nav>
           </div>

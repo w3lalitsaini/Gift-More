@@ -456,6 +456,66 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Curated Occasion Guide & Shop Gallery Preview */}
+      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-widest text-rose-dark">
+              Thoughtful Gifting Guide
+            </p>
+            <h2 className="mt-1 font-serif text-3xl font-semibold text-espresso">
+              Gifts for Every Celebration
+            </h2>
+          </div>
+          <Link
+            to="/gallery"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-rose-dark hover:underline"
+          >
+            Open Shop &amp; Gift Gallery
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
+
+        <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+          <div className="rounded-2xl border border-sand-border bg-ivory p-5 shadow-card">
+            <p className="text-xs font-semibold uppercase tracking-wider text-rose-dark">Birthdays</p>
+            <h3 className="mt-1.5 font-serif text-xl font-semibold text-espresso">
+              Personal Surprises
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-cocoa">
+              Custom photo mugs, LED memory lamps, and curated surprise boxes tailored with names, dates, and heartfelt notes.
+            </p>
+          </div>
+          <div className="rounded-2xl border border-sand-border bg-ivory p-5 shadow-card">
+            <p className="text-xs font-semibold uppercase tracking-wider text-rose-dark">Anniversaries</p>
+            <h3 className="mt-1.5 font-serif text-xl font-semibold text-espresso">
+              Keepsake Frames
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-cocoa">
+              Timeless collage frames, couple keepsakes, and warm home accents designed to celebrate shared milestones.
+            </p>
+          </div>
+          <div className="rounded-2xl border border-sand-border bg-ivory p-5 shadow-card">
+            <p className="text-xs font-semibold uppercase tracking-wider text-rose-dark">Weddings &amp; Festivals</p>
+            <h3 className="mt-1.5 font-serif text-xl font-semibold text-espresso">
+              Signature Hampers
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-cocoa">
+              Ribbon-wrapped gift hampers, return gifts, and festive platters assembled fresh at our Ranoli store.
+            </p>
+          </div>
+          <div className="rounded-2xl border border-sand-border bg-ivory p-5 shadow-card">
+            <p className="text-xs font-semibold uppercase tracking-wider text-rose-dark">Care &amp; Packing</p>
+            <h3 className="mt-1.5 font-serif text-xl font-semibold text-espresso">
+              Ready to Present
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-cocoa">
+              Every order is quality-checked, cushioned safely, and wrapped neatly so it arrives celebration-ready.
+            </p>
+          </div>
+        </div>
+      </section>
+
       {/* Visit Our Boutique & Custom Studio CTA */}
       <section className="border-t border-sand-border bg-sand/50">
         <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:px-8">
