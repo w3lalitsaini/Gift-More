@@ -28,7 +28,8 @@ export default function AdminLoginPage() {
   const [error, setError] = React.useState<string | null>(null);
 
   if (!isLoading && admin) {
-    return <Navigate to="/admin" replace />;
+    const isStaff = admin.role === 'owner' || admin.role === 'manager';
+    return <Navigate to={isStaff ? '/admin' : '/'} replace />;
   }
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -37,8 +38,9 @@ export default function AdminLoginPage() {
     setInfo(null);
     setIsSubmitting(true);
     try {
-      await login(email.trim(), password);
-      navigate('/admin', { replace: true });
+      const user = await login(email.trim(), password);
+      const isStaff = user.role === 'owner' || user.role === 'manager';
+      navigate(isStaff ? '/admin' : '/', { replace: true });
     } catch (err) {
       setError(getApiErrorMessage(err, 'Invalid email or password.'));
     } finally {

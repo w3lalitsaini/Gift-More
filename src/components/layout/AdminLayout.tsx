@@ -48,6 +48,26 @@ export function AdminLayout() {
     return <Navigate to="/admin/login" replace />;
   }
 
+  if (admin.role !== 'owner' && admin.role !== 'manager') {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-cream px-4">
+        <div className="max-w-md rounded-2xl border border-sand-border bg-ivory p-8 text-center shadow-card">
+          <h1 className="font-serif text-3xl font-semibold text-espresso">Admin Access Required</h1>
+          <p className="mt-2 text-sm text-cocoa">
+            Signed in as <strong>{admin.email}</strong> ({admin.role}). Promote this account&apos;s{' '}
+            <code>role</code> to <code>owner</code> or <code>manager</code> in MongoDB to access the admin dashboard.
+          </p>
+          <div className="mt-6 flex justify-center gap-3">
+            <Link to="/">
+              <Button variant="outline">Back to Storefront</Button>
+            </Link>
+            <Button onClick={() => void logout()}>Sign Out</Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   const sidebarContent = (
     <div className="flex h-full flex-col justify-between p-4">
       <div>

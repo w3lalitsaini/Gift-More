@@ -5,7 +5,7 @@ import { AdminUser } from '@/types/settings';
 interface AdminAuthContextValue {
   admin: AdminUser | null;
   isLoading: boolean;
-  login: (email: string, password: string) => Promise<void>;
+  login: (email: string, password: string) => Promise<AdminUser>;
   logout: () => Promise<void>;
 }
 
@@ -35,6 +35,7 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
   const login = React.useCallback(async (email: string, password: string) => {
     const user = await adminLogin(email, password);
     setAdmin(user);
+    return user;
   }, []);
 
   const logout = React.useCallback(async () => {

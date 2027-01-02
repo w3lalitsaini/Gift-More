@@ -55,6 +55,7 @@ export const router = createBrowserRouter([
       { path: 'about', element: withSuspense(<AboutPage />) },
       { path: 'contact', element: withSuspense(<ContactPage />) },
       { path: 'faq', element: withSuspense(<FaqPage />) },
+      { path: 'login', element: withSuspense(<AdminLoginPage />) },
       { path: '*', element: withSuspense(<NotFoundPage />) },
     ],
   },

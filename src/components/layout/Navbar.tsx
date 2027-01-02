@@ -1,27 +1,43 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { Menu, PackageSearch, Search, ShoppingBag, X } from 'lucide-react';
+import {
+  Gift,
+  Home,
+  Info,
+  LayoutGrid,
+  LogOut,
+  Menu,
+  PackageSearch,
+  Phone,
+  Search,
+  ShoppingBag,
+  Sparkles,
+  User,
+  X,
+} from 'lucide-react';
 import * as React from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useStoreSettings } from '@/app/StoreSettingsContext';
 import { Button } from '@/components/ui/button';
+import { useAdminAuth } from '@/features/admin/auth/AdminAuthContext';
 import { useCart } from '@/features/cart/CartContext';
 import { cn } from '@/utils/cn';
 import { formatINR } from '@/utils/formatCurrency';
 
 const NAV_LINKS = [
-  { to: '/', label: 'Home' },
-  { to: '/shop', label: 'Shop All' },
-  { to: '/categories', label: 'Categories' },
-  { to: '/customize', label: 'Customize a Gift' },
-  { to: '/track-order', label: 'Track Order' },
-  { to: '/about', label: 'About Us' },
-  { to: '/contact', label: 'Contact' },
+  { to: '/', label: 'Home', icon: Home },
+  { to: '/shop', label: 'Shop All', icon: Gift },
+  { to: '/categories', label: 'Categories', icon: LayoutGrid },
+  { to: '/customize', label: 'Customize a Gift', icon: Sparkles },
+  { to: '/track-order', label: 'Track Order', icon: PackageSearch },
+  { to: '/about', label: 'About Us', icon: Info },
+  { to: '/contact', label: 'Contact', icon: Phone },
 ];
 
 export function Navbar() {
   const navigate = useNavigate();
   const { totalItems, openDrawer } = useCart();
   const { settings } = useStoreSettings();
+  const { admin: currentUser, logout } = useAdminAuth();
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const [searchQuery, setSearchQuery] = React.useState('');
 
@@ -34,6 +50,9 @@ export function Navbar() {
   const announcement =
     settings.announcementText ||
     `Free delivery on orders above ${formatINR(settings.freeDeliveryThreshold)} • Cash on Delivery Available`;
+
+  const isStaff =
+    currentUser?.role === 'owner' || currentUser?.role === 'manager';
 
   return (
     <>
@@ -97,6 +116,33 @@ export function Navbar() {
               <span>Track Order</span>
             </Link>
 
+            {currentUser ? (
+              <div className="hidden items-center gap-1.5 sm:inline-flex">
+                <Link
+                  to={isStaff ? '/admin' : '/'}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-sand-border bg-cream px-3 py-1.5 text-xs font-medium text-espresso hover:bg-sand/60"
+                >
+                  <User className="h-3.5 w-3.5 text-rose-dark" aria-hidden="true" />
+                  <span>{isStaff ? 'Admin' : currentUser.name.split(' ')[0]}</span>
+                </Link>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Sign out"
+                  onClick={() => void logout()}
+                >
+                  <LogOut className="h-4 w-4 text-cocoa" />
+                </Button>
+              </div>
+            ) : (
+              <Link to="/login" aria-label="Sign in">
+                <Button variant="ghost" size="sm" className="px-3">
+                  <User className="h-4 w-4 text-rose-dark" aria-hidden="true" />
+                  <span className="hidden sm:inline">Sign In</span>
+                </Button>
+              </Link>
+            )}
+
             <Button
               variant="outline"
               size="sm"
@@ -117,22 +163,26 @@ export function Navbar() {
           aria-label="Primary"
           className="hidden border-t border-sand-border bg-cream lg:block"
         >
-          <div className="mx-auto flex h-11 max-w-7xl items-center justify-center gap-8 px-4 sm:px-6 lg:px-8">
-            {NAV_LINKS.map((link) => (
-              <NavLink
-                key={link.to}
-                to={link.to}
-                end={link.to === '/'}
-                className={({ isActive }) =>
-                  cn(
-                    'text-xs font-semibold uppercase tracking-wider transition-colors hover:text-rose-dark',
-                    isActive ? 'text-rose-dark' : 'text-espresso'
-                  )
-                }
-              >
-                {link.label}
-              </NavLink>
-            ))}
+          <div className="mx-auto flex h-11 max-w-7xl items-center justify-center gap-7 px-4 sm:px-6 lg:px-8">
+            {NAV_LINKS.map((link) => {
+              const Icon = link.icon;
+              return (
+                <NavLink
+                  key={link.to}
+                  to={link.to}
+                  end={link.to === '/'}
+                  className={({ isActive }) =>
+                    cn(
+                      'inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider transition-colors hover:text-rose-dark',
+                      isActive ? 'text-rose-dark' : 'text-espresso'
+                    )
+                  }
+                >
+                  <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{link.label}</span>
+                </NavLink>
+              );
+            })}
           </div>
         </nav>
       </header>
@@ -170,31 +220,62 @@ export function Navbar() {
               </div>
 
               <div className="mt-4 flex flex-col gap-1">
-                {NAV_LINKS.map((link) => (
+                {NAV_LINKS.map((link) => {
+                  const Icon = link.icon;
+                  return (
+                    <NavLink
+                      key={link.to}
+                      to={link.to}
+                      end={link.to === '/'}
+                      onClick={() => setMobileOpen(false)}
+                      className={({ isActive }) =>
+                        cn(
+                          'flex min-h-[44px] items-center gap-3 rounded-lg px-3 text-base font-medium transition-colors',
+                          isActive
+                            ? 'bg-sand text-rose-dark'
+                            : 'text-espresso hover:bg-sand/60'
+                        )
+                      }
+                    >
+                      <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      {link.label}
+                    </NavLink>
+                  );
+                })}
+                {currentUser ? (
+                  <>
+                    {isStaff && (
+                      <NavLink
+                        to="/admin"
+                        onClick={() => setMobileOpen(false)}
+                        className="flex min-h-[44px] items-center gap-3 rounded-lg px-3 text-base font-medium text-rose-dark hover:bg-sand/60"
+                      >
+                        <User className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        Admin Console
+                      </NavLink>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMobileOpen(false);
+                        void logout();
+                      }}
+                      className="flex min-h-[44px] items-center gap-3 rounded-lg px-3 text-left text-base font-medium text-cocoa hover:bg-sand/60"
+                    >
+                      <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      Sign Out ({currentUser.name.split(' ')[0]})
+                    </button>
+                  </>
+                ) : (
                   <NavLink
-                    key={link.to}
-                    to={link.to}
-                    end={link.to === '/'}
+                    to="/login"
                     onClick={() => setMobileOpen(false)}
-                    className={({ isActive }) =>
-                      cn(
-                        'flex min-h-[44px] items-center rounded-lg px-3 text-base font-medium transition-colors',
-                        isActive
-                          ? 'bg-sand text-rose-dark'
-                          : 'text-espresso hover:bg-sand/60'
-                      )
-                    }
+                    className="flex min-h-[44px] items-center gap-3 rounded-lg px-3 text-base font-medium text-espresso hover:bg-sand/60"
                   >
-                    {link.label}
+                    <User className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    Sign In / Register
                   </NavLink>
-                ))}
-                <NavLink
-                  to="/faq"
-                  onClick={() => setMobileOpen(false)}
-                  className="flex min-h-[44px] items-center rounded-lg px-3 text-base font-medium text-espresso hover:bg-sand/60"
-                >
-                  FAQ
-                </NavLink>
+                )}
               </div>
             </motion.nav>
           </div>
