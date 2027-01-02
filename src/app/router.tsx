@@ -15,6 +15,7 @@ const OrderTrackingPage = lazy(() => import('@/pages/OrderTrackingPage'));
 const AboutPage = lazy(() => import('@/pages/AboutPage'));
 const ContactPage = lazy(() => import('@/pages/ContactPage'));
 const FaqPage = lazy(() => import('@/pages/FaqPage'));
+const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'));
 
 const AdminLoginPage = lazy(() => import('@/pages/admin/AdminLoginPage'));
 const AdminDashboardPage = lazy(() => import('@/pages/admin/AdminDashboardPage'));
@@ -54,6 +55,7 @@ export const router = createBrowserRouter([
       { path: 'about', element: withSuspense(<AboutPage />) },
       { path: 'contact', element: withSuspense(<ContactPage />) },
       { path: 'faq', element: withSuspense(<FaqPage />) },
+      { path: '*', element: withSuspense(<NotFoundPage />) },
     ],
   },
   {

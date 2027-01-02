@@ -1,14 +1,15 @@
-import { ArrowLeft, Check, MessageCircle, Minus, Plus, ShoppingBag, Sparkles } from 'lucide-react';
+import { ArrowLeft, Check, Maximize2, MessageCircle, Minus, Plus, ShoppingBag, Sparkles, X } from 'lucide-react';
 import * as React from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useStoreSettings } from '@/app/StoreSettingsContext';
 import { EmptyState } from '@/components/common/EmptyState';
 import { PriceDisplay } from '@/components/common/PriceDisplay';
+import { ProductCard } from '@/components/common/ProductCard';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useCart } from '@/features/cart/CartContext';
-import { fetchProductBySlug } from '@/services/product.api';
+import { fetchProductBySlug, fetchPublicProducts } from '@/services/product.api';
 import { Product } from '@/types/product';
 import { buildProductInquiryMessage, buildWhatsAppInquiryUrl } from '@/utils/whatsapp';
 
@@ -18,7 +19,9 @@ export default function ProductDetailPage() {
   const { settings } = useStoreSettings();
 
   const [product, setProduct] = React.useState<Product | null>(null);
+  const [relatedProducts, setRelatedProducts] = React.useState<Product[]>([]);
   const [selectedImageIdx, setSelectedImageIdx] = React.useState(0);
+  const [zoomOpen, setZoomOpen] = React.useState(false);
   const [quantity, setQuantity] = React.useState(1);
   const [customValues, setCustomValues] = React.useState<Record<string, string>>({});
   const [formError, setFormError] = React.useState<string | null>(null);
@@ -35,7 +38,20 @@ export default function ProductDetailPage() {
     setCustomValues({});
 
     fetchProductBySlug(slug)
-      .then(setProduct)
+      .then((found) => {
+        setProduct(found);
+        const catSlug =
+          typeof found.category === 'object' && found.category !== null
+            ? found.category.slug
+            : undefined;
+        if (catSlug) {
+          fetchPublicProducts({ category: catSlug, limit: 5 })
+            .then((res) =>
+              setRelatedProducts(res.items.filter((item) => item._id !== found._id).slice(0, 4))
+            )
+            .catch(() => setRelatedProducts([]));
+        }
+      })
       .catch(() => setError('This gift could not be found or is currently unavailable.'))
       .finally(() => setIsLoading(false));
   }, [slug]);
@@ -124,13 +140,24 @@ export default function ProductDetailPage() {
       <div className="mt-6 grid gap-8 lg:grid-cols-12 lg:gap-12">
         {/* Image Gallery */}
         <div className="lg:col-span-6">
-          <div className="aspect-[4/5] w-full overflow-hidden rounded-2xl border border-sand-border bg-ivory">
+          <div className="group relative aspect-[4/5] w-full overflow-hidden rounded-2xl border border-sand-border bg-ivory">
             {activeImage ? (
-              <img
-                src={activeImage.url}
-                alt={activeImage.alt || product.name}
-                className="h-full w-full object-cover"
-              />
+              <>
+                <img
+                  src={activeImage.url}
+                  alt={activeImage.alt || product.name}
+                  onClick={() => setZoomOpen(true)}
+                  className="h-full w-full cursor-zoom-in object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                />
+                <button
+                  type="button"
+                  onClick={() => setZoomOpen(true)}
+                  aria-label="Zoom product image"
+                  className="absolute bottom-3 right-3 flex h-10 w-10 items-center justify-center rounded-full border border-sand-border bg-ivory/90 text-espresso shadow-card hover:bg-ivory"
+                >
+                  <Maximize2 className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </>
             ) : (
               <div className="flex h-full w-full items-center justify-center text-sm text-cocoa">
                 No image available
@@ -179,6 +206,10 @@ export default function ProductDetailPage() {
           <h1 className="mt-2 font-serif text-3xl font-semibold text-espresso sm:text-4xl">
             {product.name}
           </h1>
+
+          {product.shortDescription && (
+            <p className="mt-2 text-base font-medium text-cocoa">{product.shortDescription}</p>
+          )}
 
           <div className="mt-4 flex flex-wrap items-center gap-4">
             <PriceDisplay
@@ -344,6 +375,46 @@ export default function ProductDetailPage() {
           </div>
         </div>
       </div>
+
+      {/* Related Products */}
+      {relatedProducts.length > 0 && (
+        <div className="mt-16 border-t border-sand-border pt-12">
+          <h2 className="font-serif text-2xl font-semibold text-espresso sm:text-3xl">
+            You May Also Like
+          </h2>
+          <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4 lg:gap-6">
+            {relatedProducts.map((item) => (
+              <ProductCard key={item._id} product={item} />
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Lightbox Image Zoom */}
+      {zoomOpen && activeImage && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-espresso/80 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Zoomed product image"
+          onClick={() => setZoomOpen(false)}
+        >
+          <button
+            type="button"
+            aria-label="Close zoom"
+            onClick={() => setZoomOpen(false)}
+            className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full bg-ivory text-espresso"
+          >
+            <X className="h-5 w-5" />
+          </button>
+          <img
+            src={activeImage.url}
+            alt={activeImage.alt || product.name}
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[88vh] max-w-full rounded-xl object-contain"
+          />
+        </div>
+      )}
 
       {/* Sticky Mobile Bar */}
       {!isPriceOnRequest && (

@@ -64,6 +64,7 @@ export interface CreateOrderPayload {
     customizationValues?: Record<string, string>;
   }>;
   customerNote?: string;
+  idempotencyKey?: string;
 }
 
 export interface CreateOrderResult {

@@ -1,11 +1,16 @@
 import * as React from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { useToast } from '@/components/ui/ToastContext';
+import { useAdminAuth } from '@/features/admin/auth/AdminAuthContext';
 import { updateAdminSettings } from '@/services/admin.api';
 import { fetchPublicSettings } from '@/services/settings.api';
 import { getApiErrorMessage } from '@/utils/error';
 
 export default function AdminSettingsPage() {
+  const { admin } = useAdminAuth();
+  const { showToast } = useToast();
+  const isOwner = admin?.role === 'owner';
   const [storeName, setStoreName] = React.useState('Gift & more');
   const [address, setAddress] = React.useState('');
   const [whatsappNumber, setWhatsappNumber] = React.useState('');
@@ -56,8 +61,11 @@ export default function AdminSettingsPage() {
         isStoreOpen,
       });
       setMessage('Store settings updated successfully.');
+      showToast('Store settings updated.');
     } catch (err) {
-      setError(getApiErrorMessage(err, 'Failed to save settings.'));
+      const msg = getApiErrorMessage(err, 'Failed to save settings.');
+      setError(msg);
+      showToast(msg, 'error');
     } finally {
       setIsSaving(false);
     }
@@ -73,6 +81,12 @@ export default function AdminSettingsPage() {
         <h1 className="font-serif text-3xl font-semibold text-espresso">Store Settings</h1>
         <p className="mt-1 text-sm text-cocoa">Configure contact details, COD delivery fees, and store status.</p>
       </div>
+
+      {!isOwner && (
+        <p className="rounded-xl border border-gold/50 bg-ivory px-4 py-3 text-xs font-medium text-espresso">
+          Only store owners can modify store settings. You have read-only access as a manager.
+        </p>
+      )}
 
       <form onSubmit={handleSave} className="space-y-4 rounded-2xl border border-sand-border bg-ivory p-6">
         <div className="grid gap-4 sm:grid-cols-2">
@@ -150,7 +164,7 @@ export default function AdminSettingsPage() {
         {message && <p className="text-sm font-medium text-sage">{message}</p>}
         {error && <p className="text-sm font-medium text-terracotta">{error}</p>}
 
-        <Button type="submit" disabled={isSaving}>
+        <Button type="submit" disabled={!isOwner || isSaving}>
           {isSaving ? 'Saving...' : 'Save Settings'}
         </Button>
       </form>

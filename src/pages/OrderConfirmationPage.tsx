@@ -85,11 +85,20 @@ export default function OrderConfirmationPage() {
           <h2 className="font-serif text-xl font-semibold text-espresso">Order Details</h2>
           <ul className="mt-3 divide-y divide-sand-border text-sm">
             {order.items.map((item, idx) => (
-              <li key={idx} className="flex justify-between py-2.5">
-                <span>
-                  {item.nameSnapshot} × {item.quantity}
-                </span>
-                <span className="font-medium tabular-nums">{formatINR(item.lineTotal)}</span>
+              <li key={idx} className="py-2.5">
+                <div className="flex justify-between">
+                  <span>
+                    {item.nameSnapshot} × {item.quantity}
+                  </span>
+                  <span className="font-medium tabular-nums">{formatINR(item.lineTotal)}</span>
+                </div>
+                {item.customizationValues && Object.keys(item.customizationValues).length > 0 && (
+                  <p className="mt-1 text-xs text-cocoa">
+                    {Object.entries(item.customizationValues)
+                      .map(([k, v]) => `${k}: ${v}`)
+                      .join(' • ')}
+                  </p>
+                )}
               </li>
             ))}
           </ul>

@@ -8,11 +8,12 @@ import { Input } from '@/components/ui/input';
 import { useCart } from '@/features/cart/CartContext';
 import { createCodOrder } from '@/services/order.api';
 import { getApiErrorMessage } from '@/utils/error';
-import { formatINR } from '@/utils/formatCurrency';
+import { calculateDeliveryCharge, formatINR } from '@/utils/formatCurrency';
+import { buildWhatsAppInquiryUrl } from '@/utils/whatsapp';
 
 export default function CheckoutPage() {
   const navigate = useNavigate();
-  const { items, subtotal, clearCart } = useCart();
+  const { items, subtotal, clearCart, syncCartWithServer } = useCart();
   const { settings } = useStoreSettings();
 
   const [name, setName] = React.useState('');
@@ -25,9 +26,50 @@ export default function CheckoutPage() {
   const [state, setState] = React.useState('Rajasthan');
   const [pincode, setPincode] = React.useState('');
   const [customerNote, setCustomerNote] = React.useState('');
+  const [syncNotice, setSyncNotice] = React.useState<string | null>(null);
+  const idempotencyKeyRef = React.useRef<string>(
+    typeof crypto !== 'undefined' && 'randomUUID' in crypto
+      ? crypto.randomUUID()
+      : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`
+  );
 
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
+
+  React.useEffect(() => {
+    void syncCartWithServer().then((notice) => {
+      if (notice) setSyncNotice(notice);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  if (!settings.isStoreOpen || !settings.codEnabled) {
+    return (
+      <div className="mx-auto max-w-3xl px-4 py-16">
+        <EmptyState
+          icon={ShoppingBag}
+          title="Checkout is temporarily paused"
+          description={
+            !settings.isStoreOpen
+              ? 'Our store is currently paused for new online orders. Please reach out on WhatsApp to place your order.'
+              : 'Cash on Delivery is currently disabled. Please contact us on WhatsApp.'
+          }
+          action={
+            <a
+              href={buildWhatsAppInquiryUrl(
+                'Hello Gift & more! I would like to place an order.',
+                settings.whatsappNumber
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Button variant="whatsapp">Order via WhatsApp</Button>
+            </a>
+          }
+        />
+      </div>
+    );
+  }
 
   if (items.length === 0) {
     return (
@@ -46,8 +88,7 @@ export default function CheckoutPage() {
     );
   }
 
-  const deliveryCharge =
-    subtotal >= settings.freeDeliveryThreshold ? 0 : settings.deliveryCharge;
+  const deliveryCharge = calculateDeliveryCharge(subtotal, settings);
   const totalAmount = subtotal + deliveryCharge;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -76,6 +117,7 @@ export default function CheckoutPage() {
           customizationValues: item.customizationValues,
         })),
         customerNote: customerNote.trim() || undefined,
+        idempotencyKey: idempotencyKeyRef.current,
       });
 
       sessionStorage.setItem('giftmore_last_order', JSON.stringify(result));
@@ -99,7 +141,13 @@ export default function CheckoutPage() {
         </h1>
       </div>
 
-      <form onSubmit={handleSubmit} className="mt-8 grid gap-8 lg:grid-cols-12">
+      {syncNotice && (
+        <div role="status" className="mt-4 rounded-xl border border-gold/50 bg-ivory px-4 py-3 text-sm text-espresso">
+          {syncNotice}
+        </div>
+      )}
+
+      <form id="checkout-form" onSubmit={handleSubmit} className="mt-8 grid gap-8 lg:grid-cols-12">
         <div className="space-y-6 lg:col-span-7">
           <div className="rounded-2xl border border-sand-border bg-ivory p-6 space-y-4">
             <h2 className="font-serif text-2xl font-semibold text-espresso">Customer Details</h2>
@@ -299,6 +347,18 @@ export default function CheckoutPage() {
           </div>
         </aside>
       </form>
+
+      <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t border-sand-border bg-ivory/95 px-4 py-3 lg:hidden">
+        <div>
+          <p className="text-[11px] uppercase tracking-wider text-cocoa">COD Total</p>
+          <p className="text-base font-semibold tabular-nums text-espresso">
+            {formatINR(totalAmount)}
+          </p>
+        </div>
+        <Button type="submit" form="checkout-form" disabled={isSubmitting}>
+          {isSubmitting ? 'Placing...' : 'Place COD Order'}
+        </Button>
+      </div>
     </section>
   );
 }

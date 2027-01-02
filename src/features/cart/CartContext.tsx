@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { validateCartItems } from '@/services/product.api';
 import { Product } from '@/types/product';
 
 export interface CartItem {
@@ -28,6 +29,7 @@ interface CartContextValue {
   updateQuantity: (key: string, quantity: number) => void;
   removeItem: (key: string) => void;
   clearCart: () => void;
+  syncCartWithServer: () => Promise<string | null>;
 }
 
 const STORAGE_KEY = 'giftmore_cart_v1';
@@ -130,6 +132,52 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setItems([]);
   }, []);
 
+  const syncCartWithServer = React.useCallback(async (): Promise<string | null> => {
+    if (items.length === 0) return null;
+    try {
+      const results = await validateCartItems(
+        items.map((i) => ({ productId: i.productId, quantity: i.quantity }))
+      );
+      const map = new Map(results.map((r) => [r.productId, r]));
+      let changed = false;
+
+      setItems((prev) => {
+        const next: CartItem[] = [];
+        for (const item of prev) {
+          const live = map.get(item.productId);
+          if (!live || !live.available || typeof live.unitPrice !== 'number' || !live.maxStock) {
+            changed = true;
+            continue;
+          }
+          const nextQty = Math.min(item.quantity, live.maxStock);
+          if (
+            live.unitPrice !== item.unitPrice ||
+            live.maxStock !== item.maxStock ||
+            nextQty !== item.quantity
+          ) {
+            changed = true;
+          }
+          next.push({
+            ...item,
+            name: live.name ?? item.name,
+            slug: live.slug ?? item.slug,
+            image: live.image ?? item.image,
+            unitPrice: live.unitPrice,
+            maxStock: live.maxStock,
+            quantity: nextQty,
+          });
+        }
+        return next;
+      });
+
+      return changed
+        ? 'Some items in your bag were updated to reflect current prices or stock.'
+        : null;
+    } catch {
+      return null;
+    }
+  }, [items]);
+
   const totalItems = React.useMemo(
     () => items.reduce((sum, item) => sum + item.quantity, 0),
     [items]
@@ -152,8 +200,19 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       updateQuantity,
       removeItem,
       clearCart,
+      syncCartWithServer,
     }),
-    [items, totalItems, subtotal, isDrawerOpen, addItem, updateQuantity, removeItem, clearCart]
+    [
+      items,
+      totalItems,
+      subtotal,
+      isDrawerOpen,
+      addItem,
+      updateQuantity,
+      removeItem,
+      clearCart,
+      syncCartWithServer,
+    ]
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

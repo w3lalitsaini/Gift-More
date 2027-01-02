@@ -143,6 +143,11 @@ export async function fetchAdminOrders(params: Record<string, unknown> = {}): Pr
   return data.data;
 }
 
+export async function fetchAdminOrderById(id: string): Promise<Order> {
+  const { data } = await apiClient.get<ApiResponse<Order>>(`/admin/orders/${id}`);
+  return data.data;
+}
+
 export async function updateAdminOrderStatus(
   id: string,
   payload: { status: OrderStatus; note?: string; adminNote?: string }

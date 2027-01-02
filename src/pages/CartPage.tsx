@@ -1,17 +1,26 @@
 import { ArrowRight, Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
+import * as React from 'react';
 import { Link } from 'react-router-dom';
 import { useStoreSettings } from '@/app/StoreSettingsContext';
 import { EmptyState } from '@/components/common/EmptyState';
 import { Button } from '@/components/ui/button';
 import { useCart } from '@/features/cart/CartContext';
-import { formatINR } from '@/utils/formatCurrency';
+import { calculateDeliveryCharge, formatINR } from '@/utils/formatCurrency';
 
 export default function CartPage() {
-  const { items, subtotal, updateQuantity, removeItem } = useCart();
+  const { items, subtotal, updateQuantity, removeItem, syncCartWithServer } = useCart();
   const { settings } = useStoreSettings();
+  const [syncNotice, setSyncNotice] = React.useState<string | null>(null);
 
-  const deliveryCharge =
-    subtotal === 0 || subtotal >= settings.freeDeliveryThreshold ? 0 : settings.deliveryCharge;
+  React.useEffect(() => {
+    void syncCartWithServer().then((notice) => {
+      if (notice) setSyncNotice(notice);
+    });
+    // Run once on mount to sync live prices/stock
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const deliveryCharge = calculateDeliveryCharge(subtotal, settings);
   const estimatedTotal = subtotal + deliveryCharge;
 
   return (
@@ -24,6 +33,12 @@ export default function CartPage() {
           Shopping Bag
         </h1>
       </div>
+
+      {syncNotice && (
+        <div role="status" className="mt-4 rounded-xl border border-gold/50 bg-ivory px-4 py-3 text-sm text-espresso">
+          {syncNotice}
+        </div>
+      )}
 
       {items.length === 0 ? (
         <div className="mt-10">

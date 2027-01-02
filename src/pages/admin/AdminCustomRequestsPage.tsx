@@ -3,6 +3,7 @@ import * as React from 'react';
 import { CustomRequestStatusBadge } from '@/components/common/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { useToast } from '@/components/ui/ToastContext';
 import { fetchAdminCustomRequests, updateAdminCustomRequest } from '@/services/admin.api';
 import { CustomRequest, CustomRequestStatus } from '@/types/customRequest';
 import { getApiErrorMessage } from '@/utils/error';
@@ -19,8 +20,12 @@ const REQUEST_STATUSES: CustomRequestStatus[] = [
 ];
 
 export default function AdminCustomRequestsPage() {
+  const { showToast } = useToast();
   const [requests, setRequests] = React.useState<CustomRequest[]>([]);
   const [statusFilter, setStatusFilter] = React.useState('');
+  const [draftQuotes, setDraftQuotes] = React.useState<Record<string, string>>({});
+  const [draftNotes, setDraftNotes] = React.useState<Record<string, string>>({});
+  const [savingId, setSavingId] = React.useState<string | null>(null);
   const [isLoading, setIsLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
 
@@ -32,6 +37,14 @@ export default function AdminCustomRequestsPage() {
         limit: 30,
       });
       setRequests(res.items);
+      const qMap: Record<string, string> = {};
+      const nMap: Record<string, string> = {};
+      for (const item of res.items) {
+        qMap[item._id] = item.quotedPrice !== undefined ? String(item.quotedPrice) : '';
+        nMap[item._id] = item.adminNotes || '';
+      }
+      setDraftQuotes(qMap);
+      setDraftNotes(nMap);
     } catch (err) {
       setError(getApiErrorMessage(err));
     } finally {
@@ -45,13 +58,17 @@ export default function AdminCustomRequestsPage() {
 
   const handleUpdate = async (
     id: string,
-    payload: { status?: CustomRequestStatus; quotedPrice?: number }
+    payload: { status?: CustomRequestStatus; quotedPrice?: number; adminNotes?: string }
   ) => {
+    setSavingId(id);
     try {
       const updated = await updateAdminCustomRequest(id, payload);
       setRequests((prev) => prev.map((r) => (r._id === id ? updated : r)));
+      showToast('Custom request updated.');
     } catch (err) {
-      setError(getApiErrorMessage(err));
+      showToast(getApiErrorMessage(err), 'error');
+    } finally {
+      setSavingId(null);
     }
   };
 
@@ -138,41 +155,70 @@ export default function AdminCustomRequestsPage() {
                 </div>
               )}
 
-              <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-sand-border pt-4">
-                <select
-                  aria-label="Update request status"
-                  value={req.status}
-                  onChange={(e) =>
-                    void handleUpdate(req._id, {
-                      status: e.target.value as CustomRequestStatus,
-                    })
-                  }
-                  className="h-10 rounded-lg border border-sand-border bg-cream px-3 text-xs font-medium"
-                >
-                  {REQUEST_STATUSES.map((s) => (
-                    <option key={s} value={s}>{s}</option>
-                  ))}
-                </select>
+              <div className="mt-4 grid gap-3 border-t border-sand-border pt-4 sm:grid-cols-12 sm:items-end">
+                <div className="sm:col-span-3">
+                  <label className="mb-1 block text-xs font-medium text-cocoa">Status</label>
+                  <select
+                    aria-label="Update request status"
+                    value={req.status}
+                    onChange={(e) =>
+                      void handleUpdate(req._id, {
+                        status: e.target.value as CustomRequestStatus,
+                      })
+                    }
+                    className="h-10 w-full rounded-lg border border-sand-border bg-cream px-3 text-xs font-medium"
+                  >
+                    {REQUEST_STATUSES.map((s) => (
+                      <option key={s} value={s}>{s}</option>
+                    ))}
+                  </select>
+                </div>
 
-                <div className="flex items-center gap-2">
+                <div className="sm:col-span-3">
+                  <label className="mb-1 block text-xs font-medium text-cocoa">
+                    Quote (₹) {typeof req.quotedPrice === 'number' ? `• ${formatINR(req.quotedPrice)}` : ''}
+                  </label>
                   <Input
                     type="number"
                     min={0}
-                    defaultValue={req.quotedPrice ?? ''}
+                    value={draftQuotes[req._id] ?? ''}
+                    onChange={(e) =>
+                      setDraftQuotes((prev) => ({ ...prev, [req._id]: e.target.value }))
+                    }
                     placeholder="Quote ₹"
-                    className="h-10 w-32"
-                    onBlur={(e) => {
-                      const val = Number(e.target.value);
-                      if (!Number.isNaN(val) && e.target.value !== '') {
-                        void handleUpdate(req._id, { quotedPrice: val });
-                      }
-                    }}
+                    className="h-10"
                   />
-                  {typeof req.quotedPrice === 'number' && (
-                    <span className="text-xs font-medium tabular-nums text-sage">
-                      Quoted: {formatINR(req.quotedPrice)}
-                    </span>
-                  )}
+                </div>
+
+                <div className="sm:col-span-4">
+                  <label className="mb-1 block text-xs font-medium text-cocoa">Admin Notes</label>
+                  <Input
+                    value={draftNotes[req._id] ?? ''}
+                    onChange={(e) =>
+                      setDraftNotes((prev) => ({ ...prev, [req._id]: e.target.value }))
+                    }
+                    placeholder="Internal notes or quote details"
+                    className="h-10"
+                  />
+                </div>
+
+                <div className="sm:col-span-2">
+                  <Button
+                    size="sm"
+                    disabled={savingId === req._id}
+                    onClick={() => {
+                      const rawQuote = draftQuotes[req._id];
+                      const parsedQuote =
+                        rawQuote !== undefined && rawQuote !== '' ? Number(rawQuote) : undefined;
+                      void handleUpdate(req._id, {
+                        quotedPrice: parsedQuote,
+                        adminNotes: draftNotes[req._id]?.trim() || undefined,
+                      });
+                    }}
+                    className="w-full"
+                  >
+                    {savingId === req._id ? 'Saving...' : 'Save'}
+                  </Button>
                 </div>
               </div>
             </div>

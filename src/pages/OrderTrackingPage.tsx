@@ -144,13 +144,22 @@ export default function OrderTrackingPage() {
             <h3 className="text-sm font-semibold text-espresso">Items</h3>
             <ul className="mt-2 space-y-2 text-sm text-cocoa">
               {order.items.map((item, idx) => (
-                <li key={idx} className="flex justify-between">
-                  <span>
-                    {item.nameSnapshot} × {item.quantity}
-                  </span>
-                  <span className="font-medium tabular-nums text-espresso">
-                    {formatINR(item.lineTotal)}
-                  </span>
+                <li key={idx}>
+                  <div className="flex justify-between">
+                    <span>
+                      {item.nameSnapshot} × {item.quantity}
+                    </span>
+                    <span className="font-medium tabular-nums text-espresso">
+                      {formatINR(item.lineTotal)}
+                    </span>
+                  </div>
+                  {item.customizationValues && Object.keys(item.customizationValues).length > 0 && (
+                    <p className="mt-0.5 text-xs text-cocoa">
+                      {Object.entries(item.customizationValues)
+                        .map(([k, v]) => `${k}: ${v}`)
+                        .join(' • ')}
+                    </p>
+                  )}
                 </li>
               ))}
             </ul>

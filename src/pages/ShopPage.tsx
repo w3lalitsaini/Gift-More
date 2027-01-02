@@ -23,6 +23,7 @@ export default function ShopPage() {
   const search = searchParams.get('search') || '';
   const category = searchParams.get('category') || '';
   const pricingType = (searchParams.get('pricingType') as PricingType | '') || '';
+  const budget = searchParams.get('budget') || '';
   const sort = (searchParams.get('sort') as 'newest' | 'price_asc' | 'price_desc') || 'newest';
   const page = Number(searchParams.get('page') || '1');
 
@@ -41,11 +42,21 @@ export default function ShopPage() {
   const loadProducts = React.useCallback(async () => {
     setIsLoading(true);
     setError(null);
+    let minPrice: number | undefined;
+    let maxPrice: number | undefined;
+    if (budget === 'under-500') maxPrice = 499;
+    else if (budget === '500-1000') {
+      minPrice = 500;
+      maxPrice = 1000;
+    } else if (budget === 'above-1000') minPrice = 1001;
+
     try {
       const res = await fetchPublicProducts({
         search: search || undefined,
         category: category || undefined,
         pricingType: pricingType || undefined,
+        minPrice,
+        maxPrice,
         sort,
         page,
         limit: 12,
@@ -57,7 +68,7 @@ export default function ShopPage() {
     } finally {
       setIsLoading(false);
     }
-  }, [search, category, pricingType, sort, page]);
+  }, [search, category, pricingType, budget, sort, page]);
 
   React.useEffect(() => {
     void loadProducts();
@@ -86,7 +97,7 @@ export default function ShopPage() {
     setSearchParams({});
   };
 
-  const hasActiveFilters = Boolean(search || category || pricingType || sort !== 'newest');
+  const hasActiveFilters = Boolean(search || category || pricingType || budget || sort !== 'newest');
 
   return (
     <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
@@ -121,6 +132,18 @@ export default function ShopPage() {
         </form>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          <select
+            aria-label="Filter by budget"
+            value={budget}
+            onChange={(e) => updateParam('budget', e.target.value)}
+            className="h-11 rounded-lg border border-sand-border bg-ivory px-3 text-sm text-espresso focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-dark/40"
+          >
+            <option value="">All Budgets</option>
+            <option value="under-500">Under ₹500</option>
+            <option value="500-1000">₹500 – ₹1,000</option>
+            <option value="above-1000">Above ₹1,000</option>
+          </select>
+
           <select
             aria-label="Filter by pricing type"
             value={pricingType}
