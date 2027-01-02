@@ -4,16 +4,21 @@ import { Navigate, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useAdminAuth } from '@/features/admin/auth/AdminAuthContext';
-import { requestAdminPasswordReset, resetAdminPassword } from '@/services/admin.api';
+import {
+  registerAccount,
+  requestAdminPasswordReset,
+  resetAdminPassword,
+} from '@/services/admin.api';
 import { getApiErrorMessage } from '@/utils/error';
 
-type AuthMode = 'login' | 'forgot' | 'reset';
+type AuthMode = 'login' | 'register' | 'forgot' | 'reset';
 
 export default function AdminLoginPage() {
   const { admin, isLoading, login } = useAdminAuth();
   const navigate = useNavigate();
 
   const [mode, setMode] = React.useState<AuthMode>('login');
+  const [name, setName] = React.useState('');
   const [email, setEmail] = React.useState('');
   const [password, setPassword] = React.useState('');
   const [otp, setOtp] = React.useState('');
@@ -36,6 +41,27 @@ export default function AdminLoginPage() {
       navigate('/admin', { replace: true });
     } catch (err) {
       setError(getApiErrorMessage(err, 'Invalid email or password.'));
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleRegister = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setInfo(null);
+    setIsSubmitting(true);
+    try {
+      const msg = await registerAccount({
+        name: name.trim(),
+        email: email.trim(),
+        password,
+      });
+      setInfo(msg);
+      setPassword('');
+      setMode('login');
+    } catch (err) {
+      setError(getApiErrorMessage(err, 'Unable to create account.'));
     } finally {
       setIsSubmitting(false);
     }
@@ -93,9 +119,11 @@ export default function AdminLoginPage() {
           <p className="mt-1 text-sm text-cocoa">
             {mode === 'login'
               ? 'Sign in to manage catalog and COD orders'
-              : mode === 'forgot'
-                ? 'Receive a 6-digit reset code via email'
-                : 'Enter your email code and new password'}
+              : mode === 'register'
+                ? 'Create an account (promote role to owner/manager in DB)'
+                : mode === 'forgot'
+                  ? 'Receive a 6-digit reset code via email'
+                  : 'Enter your email code and new password'}
           </p>
         </div>
 
@@ -145,16 +173,94 @@ export default function AdminLoginPage() {
               {isSubmitting ? 'Signing in...' : 'Sign In'}
             </Button>
 
+            <div className="flex items-center justify-between pt-1 text-xs">
+              <button
+                type="button"
+                onClick={() => {
+                  setError(null);
+                  setInfo(null);
+                  setMode('forgot');
+                }}
+                className="font-medium text-rose-dark hover:underline"
+              >
+                Forgot password?
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setError(null);
+                  setInfo(null);
+                  setMode('register');
+                }}
+                className="font-medium text-cocoa hover:underline"
+              >
+                Create account
+              </button>
+            </div>
+          </form>
+        )}
+
+        {mode === 'register' && (
+          <form onSubmit={handleRegister} className="mt-6 space-y-4">
+            <div>
+              <label htmlFor="reg-name" className="mb-1.5 block text-sm font-medium text-espresso">
+                Full Name
+              </label>
+              <Input
+                id="reg-name"
+                required
+                minLength={2}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Your name"
+              />
+            </div>
+            <div>
+              <label htmlFor="reg-email" className="mb-1.5 block text-sm font-medium text-espresso">
+                Email
+              </label>
+              <Input
+                id="reg-email"
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@giftandmore.in"
+              />
+            </div>
+            <div>
+              <label htmlFor="reg-pw" className="mb-1.5 block text-sm font-medium text-espresso">
+                Password (min 8 chars)
+              </label>
+              <Input
+                id="reg-pw"
+                type="password"
+                required
+                minLength={8}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </div>
+
+            {error && (
+              <p role="alert" className="text-sm font-medium text-terracotta">
+                {error}
+              </p>
+            )}
+
+            <Button type="submit" size="lg" disabled={isSubmitting} className="w-full">
+              {isSubmitting ? 'Creating Account...' : 'Create Account'}
+            </Button>
+
             <button
               type="button"
               onClick={() => {
                 setError(null);
-                setInfo(null);
-                setMode('forgot');
+                setMode('login');
               }}
-              className="block w-full text-center text-xs font-medium text-rose-dark hover:underline"
+              className="block w-full text-center text-xs font-medium text-cocoa hover:underline"
             >
-              Forgot password?
+              Back to Sign In
             </button>
           </form>
         )}

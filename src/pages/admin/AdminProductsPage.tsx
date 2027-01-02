@@ -1,4 +1,4 @@
-import { ImagePlus, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Archive, ImagePlus, Pencil, Plus, RotateCcw } from 'lucide-react';
 import * as React from 'react';
 import { PriceDisplay } from '@/components/common/PriceDisplay';
 import { Badge } from '@/components/ui/badge';
@@ -9,11 +9,12 @@ import { Input } from '@/components/ui/input';
 import { useToast } from '@/components/ui/ToastContext';
 import { useAdminAuth } from '@/features/admin/auth/AdminAuthContext';
 import {
+  archiveAdminProduct,
   createAdminProduct,
   deleteAdminImage,
-  deleteAdminProduct,
   fetchAdminCategories,
   fetchAdminProducts,
+  restoreAdminProduct,
   updateAdminProduct,
   updateAdminProductStock,
   uploadAdminImage,
@@ -234,18 +235,28 @@ export default function AdminProductsPage() {
     }
   };
 
-  const handleConfirmDelete = async () => {
+  const handleConfirmArchive = async () => {
     if (!deleteTarget) return;
     setIsDeleting(true);
     try {
-      await deleteAdminProduct(deleteTarget._id);
+      await archiveAdminProduct(deleteTarget._id);
       setDeleteTarget(null);
-      showToast('Product deleted.');
+      showToast('Product archived. Historical orders remain intact.');
       await loadData();
     } catch (err) {
       showToast(getApiErrorMessage(err), 'error');
     } finally {
       setIsDeleting(false);
+    }
+  };
+
+  const handleRestore = async (p: Product) => {
+    try {
+      await restoreAdminProduct(p._id);
+      showToast(`"${p.name}" restored to active catalog.`);
+      await loadData();
+    } catch (err) {
+      showToast(getApiErrorMessage(err), 'error');
     }
   };
 
@@ -335,8 +346,8 @@ export default function AdminProductsPage() {
                       </div>
                     </td>
                     <td className="p-4">
-                      <Badge variant={p.isActive ? 'success' : 'default'}>
-                        {p.isActive ? 'Active' : 'Draft'}
+                      <Badge variant={p.isActive ? 'success' : 'warning'}>
+                        {p.isActive ? 'Active' : 'Archived'}
                       </Badge>
                     </td>
                     <td className="p-4 text-right">
@@ -344,14 +355,24 @@ export default function AdminProductsPage() {
                         <Button variant="ghost" size="icon" aria-label="Edit product" onClick={() => openEdit(p)}>
                           <Pencil className="h-4 w-4" />
                         </Button>
-                        {isOwner && (
+                        {isOwner && p.isActive && (
                           <Button
                             variant="ghost"
                             size="icon"
-                            aria-label="Delete product"
+                            aria-label="Archive product"
                             onClick={() => setDeleteTarget(p)}
                           >
-                            <Trash2 className="h-4 w-4 text-terracotta" />
+                            <Archive className="h-4 w-4 text-amber" />
+                          </Button>
+                        )}
+                        {isOwner && !p.isActive && (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            aria-label="Restore product"
+                            onClick={() => void handleRestore(p)}
+                          >
+                            <RotateCcw className="h-4 w-4 text-sage" />
                           </Button>
                         )}
                       </div>
@@ -655,11 +676,11 @@ export default function AdminProductsPage() {
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}
-        title="Delete Product"
-        description={`Are you sure you want to permanently delete "${deleteTarget?.name}"? This cannot be undone.`}
-        confirmLabel="Delete Product"
+        title="Archive Product"
+        description={`Archive "${deleteTarget?.name}"? It will be hidden from the public storefront and checkout, while preserving all historical orders, custom requests, and product images.`}
+        confirmLabel="Archive Product"
         isConfirming={isDeleting}
-        onConfirm={() => void handleConfirmDelete()}
+        onConfirm={() => void handleConfirmArchive()}
         onCancel={() => setDeleteTarget(null)}
       />
     </div>

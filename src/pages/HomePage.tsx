@@ -67,7 +67,7 @@ export default function HomePage() {
   }, [loadHomeData]);
 
   const heroImage =
-    featuredProducts[0]?.images[0]?.url || categories[0]?.image?.url;
+    featuredProducts[0]?.images[0]?.url || '/images/hero-gift-box.jpg';
 
   return (
     <div>
@@ -290,6 +290,47 @@ export default function HomePage() {
               ))}
             </div>
           )}
+        </div>
+      </section>
+
+      {/* Boutique Visual Showcase */}
+      <section className="mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:px-8">
+        <div className="grid gap-6 md:grid-cols-2">
+          <Link
+            to="/shop"
+            className="group relative aspect-[16/10] overflow-hidden rounded-2xl border border-sand-border bg-ivory shadow-card"
+          >
+            <img
+              src="/images/hamper-showcase.jpg"
+              alt="Curated luxury gift hampers from Gift & more"
+              loading="lazy"
+              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+            />
+            <div className="absolute inset-x-0 bottom-0 bg-espresso/75 px-5 py-3.5 text-ivory">
+              <p className="text-[11px] font-semibold uppercase tracking-widest text-gold">
+                Curated Boxes
+              </p>
+              <p className="font-serif text-xl font-semibold">Signature Gift Hampers</p>
+            </div>
+          </Link>
+
+          <Link
+            to="/customize"
+            className="group relative aspect-[16/10] overflow-hidden rounded-2xl border border-sand-border bg-ivory shadow-card"
+          >
+            <img
+              src="/images/custom-frames.jpg"
+              alt="Personalized photo frames and ceramic mugs"
+              loading="lazy"
+              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+            />
+            <div className="absolute inset-x-0 bottom-0 bg-espresso/75 px-5 py-3.5 text-ivory">
+              <p className="text-[11px] font-semibold uppercase tracking-widest text-gold">
+                Made to Order
+              </p>
+              <p className="font-serif text-xl font-semibold">Personalized Frames &amp; Mugs</p>
+            </div>
+          </Link>
         </div>
       </section>
 

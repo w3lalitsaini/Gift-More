@@ -13,7 +13,7 @@ import { buildWhatsAppInquiryUrl } from '@/utils/whatsapp';
 
 export default function CheckoutPage() {
   const navigate = useNavigate();
-  const { items, subtotal, clearCart, syncCartWithServer } = useCart();
+  const { items, subtotal, isSyncing, clearCart, syncCartWithServer } = useCart();
   const { settings } = useStoreSettings();
 
   const [name, setName] = React.useState('');
@@ -341,8 +341,12 @@ export default function CheckoutPage() {
               </p>
             )}
 
-            <Button type="submit" size="lg" disabled={isSubmitting} className="mt-5 w-full">
-              {isSubmitting ? 'Placing Order...' : 'Place Cash on Delivery Order'}
+            <Button type="submit" size="lg" disabled={isSubmitting || isSyncing} className="mt-5 w-full">
+              {isSyncing
+                ? 'Verifying Cart Prices...'
+                : isSubmitting
+                  ? 'Placing Order...'
+                  : 'Place Cash on Delivery Order'}
             </Button>
           </div>
         </aside>
@@ -355,8 +359,8 @@ export default function CheckoutPage() {
             {formatINR(totalAmount)}
           </p>
         </div>
-        <Button type="submit" form="checkout-form" disabled={isSubmitting}>
-          {isSubmitting ? 'Placing...' : 'Place COD Order'}
+        <Button type="submit" form="checkout-form" disabled={isSubmitting || isSyncing}>
+          {isSyncing ? 'Syncing...' : isSubmitting ? 'Placing...' : 'Place COD Order'}
         </Button>
       </div>
     </section>

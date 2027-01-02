@@ -19,6 +19,7 @@ interface CartContextValue {
   totalItems: number;
   subtotal: number;
   isDrawerOpen: boolean;
+  isSyncing: boolean;
   openDrawer: () => void;
   closeDrawer: () => void;
   addItem: (
@@ -49,12 +50,36 @@ function buildCartItemKey(
   return `${productId}:${JSON.stringify(sorted)}`;
 }
 
+function isValidCartItem(candidate: unknown): candidate is CartItem {
+  if (typeof candidate !== 'object' || candidate === null) return false;
+  const c = candidate as Record<string, unknown>;
+  return (
+    typeof c.key === 'string' &&
+    c.key.length > 0 &&
+    typeof c.productId === 'string' &&
+    /^[0-9a-fA-F]{24}$/.test(c.productId) &&
+    typeof c.slug === 'string' &&
+    typeof c.name === 'string' &&
+    typeof c.unitPrice === 'number' &&
+    Number.isFinite(c.unitPrice) &&
+    c.unitPrice >= 0 &&
+    typeof c.maxStock === 'number' &&
+    Number.isInteger(c.maxStock) &&
+    c.maxStock >= 1 &&
+    typeof c.quantity === 'number' &&
+    Number.isInteger(c.quantity) &&
+    c.quantity >= 1 &&
+    c.quantity <= 50
+  );
+}
+
 function readInitialCart(): CartItem[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return [];
-    const parsed = JSON.parse(raw) as CartItem[];
-    return Array.isArray(parsed) ? parsed : [];
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(isValidCartItem);
   } catch {
     return [];
   }
@@ -63,6 +88,7 @@ function readInitialCart(): CartItem[] {
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = React.useState<CartItem[]>(readInitialCart);
   const [isDrawerOpen, setIsDrawerOpen] = React.useState(false);
+  const [isSyncing, setIsSyncing] = React.useState(false);
 
   React.useEffect(() => {
     try {
@@ -134,6 +160,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const syncCartWithServer = React.useCallback(async (): Promise<string | null> => {
     if (items.length === 0) return null;
+    setIsSyncing(true);
     try {
       const results = await validateCartItems(
         items.map((i) => ({ productId: i.productId, quantity: i.quantity }))
@@ -175,6 +202,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         : null;
     } catch {
       return null;
+    } finally {
+      setIsSyncing(false);
     }
   }, [items]);
 
@@ -194,6 +223,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       totalItems,
       subtotal,
       isDrawerOpen,
+      isSyncing,
       openDrawer: () => setIsDrawerOpen(true),
       closeDrawer: () => setIsDrawerOpen(false),
       addItem,
@@ -207,6 +237,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       totalItems,
       subtotal,
       isDrawerOpen,
+      isSyncing,
       addItem,
       updateQuantity,
       removeItem,

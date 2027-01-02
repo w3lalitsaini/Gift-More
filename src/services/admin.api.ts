@@ -39,6 +39,15 @@ export interface AggregatedCustomer {
   lastOrderAt: string;
 }
 
+export async function registerAccount(payload: {
+  name: string;
+  email: string;
+  password: string;
+}): Promise<string> {
+  const { data } = await apiClient.post<ApiResponse<{ user: AdminUser }>>('/auth/register', payload);
+  return data.message || 'Account created.';
+}
+
 export async function adminLogin(email: string, password: string): Promise<AdminUser> {
   const { data } = await apiClient.post<ApiResponse<{ admin: AdminUser }>>('/auth/login', {
     email,
@@ -131,6 +140,16 @@ export async function updateAdminProduct(id: string, payload: Record<string, unk
 
 export async function updateAdminProductStock(id: string, stock: number): Promise<Product> {
   const { data } = await apiClient.patch<ApiResponse<Product>>(`/admin/products/${id}/stock`, { stock });
+  return data.data;
+}
+
+export async function archiveAdminProduct(id: string): Promise<Product> {
+  const { data } = await apiClient.patch<ApiResponse<Product>>(`/admin/products/${id}/archive`);
+  return data.data;
+}
+
+export async function restoreAdminProduct(id: string): Promise<Product> {
+  const { data } = await apiClient.patch<ApiResponse<Product>>(`/admin/products/${id}/restore`);
   return data.data;
 }
 
