@@ -41,7 +41,7 @@ export function Navbar() {
         {announcement}
       </div>
 
-      <header className="sticky top-0 z-40 border-b border-sand-border bg-ivory/95">
+      <header className="sticky top-0 z-40 border-b border-sand-border bg-ivory shadow-card">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-2 lg:hidden">
             <Button
@@ -115,7 +115,7 @@ export function Navbar() {
 
         <nav
           aria-label="Primary"
-          className="hidden border-t border-sand-border/70 bg-cream/80 lg:block"
+          className="hidden border-t border-sand-border bg-cream lg:block"
         >
           <div className="mx-auto flex h-11 max-w-7xl items-center justify-center gap-8 px-4 sm:px-6 lg:px-8">
             {NAV_LINKS.map((link) => (

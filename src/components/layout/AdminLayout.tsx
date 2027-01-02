@@ -12,7 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import * as React from 'react';
-import { Link, Navigate, NavLink, Outlet } from 'react-router-dom';
+import { Link, Navigate, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { useAdminAuth } from '@/features/admin/auth/AdminAuthContext';
 import { cn } from '@/utils/cn';
@@ -28,8 +28,13 @@ const ADMIN_NAV = [
 ];
 
 export function AdminLayout() {
+  const { pathname } = useLocation();
   const { admin, isLoading, logout } = useAdminAuth();
   const [sidebarOpen, setSidebarOpen] = React.useState(false);
+
+  React.useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [pathname]);
 
   if (isLoading) {
     return (

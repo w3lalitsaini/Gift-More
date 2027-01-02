@@ -1,5 +1,6 @@
 import { MessageCircle } from 'lucide-react';
-import { Outlet } from 'react-router-dom';
+import * as React from 'react';
+import { Outlet, useLocation } from 'react-router-dom';
 import { useStoreSettings } from '@/app/StoreSettingsContext';
 import { CartDrawer } from '@/features/cart/CartDrawer';
 import { buildWhatsAppInquiryUrl } from '@/utils/whatsapp';
@@ -7,7 +8,12 @@ import { Footer } from './Footer';
 import { Navbar } from './Navbar';
 
 export function StorefrontLayout() {
+  const { pathname } = useLocation();
   const { settings } = useStoreSettings();
+
+  React.useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [pathname]);
   const whatsappHref = buildWhatsAppInquiryUrl(
     'Hello Gift & more! I need help choosing a gift.',
     settings.whatsappNumber
